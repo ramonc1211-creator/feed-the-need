@@ -111,3 +111,51 @@ function draw() {
   document.getElementById("sms").href = `sms:${SMS}?body=${encodeURIComponent(msg)}`;
 }
 draw();
+let _toastTimer;
+function showToast(msg) {
+  const t = document.getElementById("toast");
+  if (!t) return;
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(_toastTimer);
+  _toastTimer = setTimeout(() => t.classList.remove("show"), 1800);
+}
+
+const _origCopyTag = copyTag;
+copyTag = function(txt, btn) {
+  _origCopyTag(txt, btn);
+  showToast("Copied " + txt);
+};
+
+function syncActiveNav() {
+  const pills = document.querySelectorAll("#catnav .nav-pill");
+  if (!pills.length) return;
+  let activeId = "";
+  document.querySelectorAll("#menu .sec").forEach(sec => {
+    const top = sec.getBoundingClientRect().top;
+    if (top <= 130) activeId = sec.id;
+  });
+  pills.forEach(p => {
+    const href = p.getAttribute("href") || "";
+    p.classList.toggle("active", Boolean(activeId) && href === "#" + activeId);
+  });
+}
+
+const _origDraw2 = draw;
+draw = function() {
+  _origDraw2();
+  document.querySelectorAll("#menu svg path, #menu svg ellipse").forEach((el, idx) => {
+    if (idx % 9 === 0) el.classList.add("steam-line");
+  });
+  ["tot", "btot"].forEach(id => {
+    const node = document.getElementById(id);
+    if (!node) return;
+    node.classList.remove("pop");
+    void node.offsetWidth;
+    node.classList.add("pop");
+  });
+  syncActiveNav();
+};
+
+window.addEventListener("scroll", syncActiveNav, { passive: true });
+draw();
