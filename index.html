@@ -240,3 +240,26 @@
   }
 </style>
 <div class="toast" id="toast"></div>
+<style>
+  @keyframes grillSmoke {
+    0% { transform: translate(0, 4px) scaleX(0.95); opacity: 0; }
+    25% { opacity: 0.32; }
+    65% { transform: translate(2px, -5px) scaleX(1.08); opacity: 0.18; }
+    100% { transform: translate(-1px, -11px) scaleX(1.15); opacity: 0; }
+  }
+  .grill-wisp {
+    position: absolute; top: 4px; left: 16px; width: 42px; height: 22px;
+    pointer-events: none; z-index: 2;
+    background: radial-gradient(ellipse at 50% 70%, rgba(255, 249, 239, 0.36) 0%, rgba(246, 196, 69, 0.12) 45%, transparent 75%);
+    filter: blur(5px);
+    animation: grillSmoke 3.4s ease-in-out infinite;
+  }
+  .grill-wisp.w2 {
+    left: 24px; top: 8px; width: 32px; height: 18px;
+    animation-delay: 1.5s; animation-duration: 3.8s;
+  }
+  .thumb { position: relative; }
+  @media (prefers-reduced-motion: reduce) {
+    .grill-wisp { animation: none !important; opacity: 0 !important; }
+  }
+</style>

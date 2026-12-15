@@ -159,3 +159,19 @@ draw = function() {
 
 window.addEventListener("scroll", syncActiveNav, { passive: true });
 draw();
+const GRILL_IDS = new Set(["chk_sand","dbl_burg","beef_stew","emp_2","wings_5","emp_3","wings_10","au_jus","emp_beef"]);
+const _origDraw3 = draw;
+draw = function() {
+  _origDraw3();
+  document.querySelectorAll("#menu .card").forEach(card => {
+    const plus = card.querySelector(".qty .plus");
+    if (!plus) return;
+    const m = (plus.getAttribute("onclick") || "").match(/step\('([^']+)'/);
+    if (!m || !GRILL_IDS.has(m[1])) return;
+    const thumb = card.querySelector(".thumb");
+    if (thumb && !thumb.querySelector(".grill-wisp")) {
+      thumb.insertAdjacentHTML("beforeend", '<span class="grill-wisp"></span><span class="grill-wisp w2"></span>');
+    }
+  });
+};
+draw();
