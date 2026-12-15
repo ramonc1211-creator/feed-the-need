@@ -175,3 +175,25 @@ draw = function() {
   });
 };
 draw();
+function addWispsToAllThumbs() {
+  document.querySelectorAll("#menu .card .thumb").forEach(thumb => {
+    if (thumb.querySelector(".wisp-layer")) return;
+    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    svg.setAttribute("class", "wisp-layer");
+    svg.setAttribute("viewBox", "0 0 80 80");
+    svg.setAttribute("aria-hidden", "true");
+    svg.innerHTML = `
+      <path class="wisp-stroke" d="M22 20c-2-4 2-6 0-10" />
+      <path class="wisp-stroke s2" d="M40 18c-2-4 2-7 0-11" />
+      <path class="wisp-stroke s3" d="M58 20c-2-4 2-6 0-10" />
+    `;
+    thumb.appendChild(svg);
+  });
+}
+
+const _origDrawFinal = draw;
+draw = function() {
+  _origDrawFinal();
+  addWispsToAllThumbs();
+};
+addWispsToAllThumbs();

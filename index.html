@@ -287,3 +287,25 @@
   }
 </style>
 <div class="page-steam" aria-hidden="true"></div>
+<style>
+  @keyframes wispFloat {
+    0% { transform: translate3d(0, 4px, 0); opacity: 0; }
+    30% { opacity: 0.72; }
+    70% { transform: translate3d(2px, -4px, 0); opacity: 0.45; }
+    100% { transform: translate3d(-1px, -10px, 0); opacity: 0; }
+  }
+  .thumb { position: relative; overflow: visible !important; }
+  .wisp-layer {
+    position: absolute; inset: -6px 0 0 0; width: 100%; height: calc(100% + 6px);
+    pointer-events: none; z-index: 4; overflow: visible;
+  }
+  .wisp-stroke {
+    fill: none; stroke: #fff9ef; stroke-width: 2; stroke-linecap: round;
+    animation: wispFloat 2.7s ease-in-out infinite;
+  }
+  .wisp-stroke.s2 { stroke: #f6c445; animation-delay: 0.9s; animation-duration: 3.1s; }
+  .wisp-stroke.s3 { animation-delay: 1.7s; animation-duration: 2.5s; }
+  @media (prefers-reduced-motion: reduce) {
+    .wisp-stroke { animation: none !important; opacity: 0.45 !important; }
+  }
+</style>
