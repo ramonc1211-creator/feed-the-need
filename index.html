@@ -8,7 +8,7 @@
     :root { --bg:#120504; --card:#220907; --card2:#310d0a; --gold:#f5c342; --gold-soft:rgba(245,195,66,.22); --cream:#fff8ec; --muted:#e5c3b2; --cash:#00d632; --venmo:#008cff; }
     * { box-sizing:border-box; }
     html,body { max-width:100%; overflow-x:hidden; scroll-behavior:smooth; }
-    body { margin:0; font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif; background:radial-gradient(circle at 50% -10%,#6e140f 0%,var(--bg) 58%); color:var(--cream); padding-bottom:106px; }
+    body { margin:0; font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif; background:radial-gradient(circle at 50% -10%,#6e140f 0%,var(--bg) 58%); color:var(--cream); padding-bottom:112px; }
     .wrap { width:100%; max-width:600px; margin:0 auto; padding:16px 14px; }
     .hero { background:linear-gradient(160deg,#3d0d0a 0%,#1c0706 100%); border:1px solid rgba(245,195,66,.45); border-radius:22px; padding:20px 16px; box-shadow:0 18px 36px rgba(0,0,0,.55); }
     .tag { display:inline-block; font-size:11px; font-weight:800; letter-spacing:.08em; text-transform:uppercase; color:var(--gold); background:rgba(245,195,66,.12); border:1px solid var(--gold-soft); padding:5px 10px; border-radius:999px; }
@@ -20,8 +20,11 @@
     .meta strong { display:block; font-size:12px; color:var(--gold); }
     .meta span { font-size:11.5px; color:var(--muted); }
     .sec { margin:22px 0 8px; font-size:13px; font-weight:900; letter-spacing:.1em; text-transform:uppercase; color:var(--gold); }
-    .row { background:linear-gradient(180deg,var(--card) 0%,#190605 100%); border:1px solid var(--gold-soft); border-radius:16px; padding:14px; margin-top:10px; display:flex; justify-content:space-between; align-items:center; gap:12px; box-shadow:0 8px 20px rgba(0,0,0,.35); transition:transform .12s ease,border-color .15s ease; }
+    .row { background:linear-gradient(180deg,var(--card) 0%,#190605 100%); border:1px solid var(--gold-soft); border-radius:16px; padding:13px; margin-top:10px; display:flex; justify-content:space-between; align-items:center; gap:12px; box-shadow:0 8px 20px rgba(0,0,0,.35); transition:transform .12s ease,border-color .15s ease; }
     .row.on { border-color:var(--gold); background:linear-gradient(180deg,var(--card2) 0%,#220807 100%); box-shadow:0 10px 24px rgba(245,195,66,.12); }
+    .thumb { width:64px; height:64px; border-radius:14px; flex-shrink:0; overflow:hidden; border:1px solid rgba(245,195,66,.28); background:#160504; display:flex; align-items:center; justify-content:center; }
+    .thumb svg { width:100%; height:100%; display:block; }
+    .item-main { flex:1; min-width:0; }
     .name { font-size:15px; font-weight:800; color:var(--cream); }
     .desc { font-size:12px; color:var(--muted); margin-top:3px; line-height:1.38; }
     .price { font-size:15px; font-weight:900; color:var(--gold); margin-top:6px; }
@@ -30,7 +33,7 @@
     .qty button:active { transform:scale(.94); }
     .qty .plus { background:linear-gradient(180deg,#ffd45c 0%,#d89a1c 100%); color:#190704; border:none; }
     .qty span { min-width:20px; text-align:center; font-weight:900; font-size:15px; }
-    .box { background:linear-gradient(160deg,#2b0a08 0%,#180605 100%); border:1px solid rgba(245,195,66,.42); border-radius:20px; padding:18px 16px; margin-top:20px; box-shadow:0 14px 30px rgba(0,0,0,.48); }
+    .box { background:linear-gradient(160deg,#2b0a08 0%,#180605 100%); border:1px solid rgba(245,195,66,.42); border-radius:20px; padding:18px 16px; margin-top:22px; box-shadow:0 14px 30px rgba(0,0,0,.48); }
     .pay-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:12px; }
     @media (max-width:480px) { .pay-grid { grid-template-columns:1fr; } }
     .pay { display:block; text-align:center; padding:14px; border-radius:14px; text-decoration:none; font-weight:900; font-size:14px; box-shadow:0 6px 16px rgba(0,0,0,.35); }
@@ -42,7 +45,6 @@
     .sms { display:block; text-align:center; margin-top:14px; padding:15px; border-radius:15px; background:linear-gradient(180deg,#ffd663 0%,#d79919 100%); color:#190704; font-weight:900; text-decoration:none; font-size:15px; box-shadow:0 10px 24px rgba(215,153,25,.28); }
     .bar { position:fixed; left:0; right:0; bottom:0; background:rgba(18,5,4,.96); backdrop-filter:blur(8px); border-top:1px solid rgba(245,195,66,.35); padding:10px 14px; display:flex; justify-content:space-between; align-items:center; gap:10px; }
     .bar a { padding:11px 16px; border-radius:12px; background:linear-gradient(180deg,#ffd663 0%,#d79919 100%); color:#190704; font-weight:900; text-decoration:none; font-size:13.5px; }
-  .thumb{width:64px;height:64px;border-radius:14px;flex-shrink:0;overflow:hidden;border:1px solid rgba(245,195,66,.28);background:#160504;display:flex;align-items:center;justify-content:center}.thumb svg{width:100%;height:100%;display:block}.item-main{flex:1;min-width:0}
   </style>
 </head>
 <body>
@@ -50,7 +52,7 @@
   <div class="hero">
     <span class="tag">Fresh · Never Frozen · Cooked to Order</span>
     <h1>Feed the <span>Need</span></h1>
-    <p class="sub">Hot plates delivered straight to your door. All plates include seasoned Spanish yellow rice &amp; beans.</p>
+    <p class="sub">Hot plates delivered in Wethersfield &amp; Rocky Hill. Plates include seasoned Spanish yellow rice &amp; beans.</p>
     <div class="meta">
       <div><strong>3 PM – 5 PM · 5 PM – 10 PM</strong><span>Pre-Order &amp; Open Hours</span></div>
       <div><strong>$3.99 Flat Delivery Fee</strong><span>Digital &amp; Card Only · No Cash</span></div>
@@ -66,8 +68,8 @@
     </div>
     <h2 style="margin:18px 0 4px;font-size:18px;color:var(--gold);">2. Text Order to 860-855-7042</h2>
     <input id="name" placeholder="Your name" oninput="draw()" />
-    <input id="addr" placeholder="Delivery address / lobby details" oninput="draw()" />
-    <input id="note" placeholder="Notes (e.g. supreme +$1, with/without cheese)" oninput="draw()" />
+    <input id="addr" placeholder="Delivery address (Wethersfield / Rocky Hill)" oninput="draw()" />
+    <input id="note" placeholder="Notes (e.g. Supreme +$1, w/ or w/o cheese, payment name)" oninput="draw()" />
     <div id="lines" style="margin-top:12px;font-size:13px;color:var(--muted);line-height:1.45;"></div>
     <div class="tot"><span>Total (incl. $3.99 delivery)</span><span id="tot">$0.00</span></div>
     <a class="sms" id="sms" href="#">Text Order to 860-855-7042 →</a>

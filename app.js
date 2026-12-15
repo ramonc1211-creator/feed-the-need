@@ -54,7 +54,7 @@ function draw() {
   let n = 0, sub = 0, picks = [];
   ALL.forEach(i => { if (q[i.id]) { n += q[i.id]; sub += q[i.id] * i.price; picks.push(`- ${q[i.id]} x ${i.name} ($${(q[i.id]*i.price).toFixed(2)})`); } });
   const fee = n ? DEL : 0, tot = sub + fee;
-  document.getElementById("lines").innerHTML = picks.length ? picks.join("<br>") + `<br>Delivery Fee: $${fee.toFixed(2)}` : "Tap + on any item above to build your order.";
+  document.getElementById("lines").innerHTML = picks.length ? picks.join("<br>") + `<br>Delivery Fee: $${fee.toFixed(2)}` : "Tap + on at least one item above before sending your order text.";
   document.getElementById("tot").textContent = `$${tot.toFixed(2)}`;
   document.getElementById("btot").textContent = `$${tot.toFixed(2)}`;
   document.getElementById("bsub").textContent = `${n} ${n===1?"item":"items"} · $${fee.toFixed(2)} delivery`;
