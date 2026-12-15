@@ -15,6 +15,11 @@ const CATS = [
     { id:"au_jus", name:"Beef Stew Au Jus on Rice", desc:"Savory beef gravy topper on rice.", price:1.50 },
     { id:"emp_beef", name:"Seasoned Empanada Beef on Rice", desc:"Seasoned beef topper on rice.", price:2.00 }
   ]},
+  { title: "Drinks (Under $2 Bottles)", items: [
+    { id:"coke_125", name:"Coca-Cola (1.25L Bottle)", desc:"Chilled Coca-Cola bottle.", price:1.87 },
+    { id:"pepsi_125", name:"Pepsi (1.25L Bottle)", desc:"Chilled Pepsi bottle.", price:1.78 },
+    { id:"sprite_125", name:"Sprite (1.25L Bottle)", desc:"Chilled Sprite lemon-lime bottle.", price:1.87 }
+  ]},
   { title: "Dessert", items: [
     { id:"choc_cookie", name:"Jumbo Hershey Chocolate Chip Cookie", desc:"Fresh jumbo cookie.", price:2.25 },
     { id:"reese_cookie", name:"Jumbo Reese's Peanut Butter Cup Cookie", desc:"Fresh jumbo cookie.", price:2.25 }
@@ -32,6 +37,9 @@ const ART = {
   wings_10: '<svg viewBox="0 0 64 64"><rect width="64" height="64" fill="#2a0b08"/><ellipse cx="23" cy="24" rx="9" ry="5.5" transform="rotate(-20 23 24)" fill="#d67f26"/><ellipse cx="41" cy="26" rx="9" ry="5.5" transform="rotate(24 41 26)" fill="#c26c1c"/><ellipse cx="32" cy="40" rx="10" ry="6" transform="rotate(-8 32 40)" fill="#e08b2e"/></svg>',
   au_jus: '<svg viewBox="0 0 64 64"><rect width="64" height="64" fill="#2a0b08"/><ellipse cx="32" cy="36" rx="21" ry="14" fill="#f5c342"/><ellipse cx="32" cy="34" rx="16" ry="9" fill="#6b2812"/><circle cx="28" cy="34" r="3" fill="#3b1408"/><circle cx="36" cy="35" r="2.5" fill="#3b1408"/></svg>',
   emp_beef: '<svg viewBox="0 0 64 64"><rect width="64" height="64" fill="#2a0b08"/><ellipse cx="32" cy="36" rx="21" ry="14" fill="#f5c342"/><ellipse cx="32" cy="33" rx="15" ry="8" fill="#5e2414"/><circle cx="26" cy="33" r="2.5" fill="#9e3f20"/><circle cx="33" cy="32" r="3" fill="#853218"/><circle cx="39" cy="34" r="2.5" fill="#9e3f20"/></svg>',
+  coke_125: '<svg viewBox="0 0 64 64"><rect width="64" height="64" fill="#2a0b08"/><rect x="23" y="14" width="18" height="38" rx="6" fill="#c81e1e"/><rect x="23" y="25" width="18" height="11" fill="#fff8ec"/><circle cx="32" cy="30.5" r="3" fill="#c81e1e"/></svg>',
+  pepsi_125: '<svg viewBox="0 0 64 64"><rect width="64" height="64" fill="#2a0b08"/><rect x="23" y="14" width="18" height="38" rx="6" fill="#1447b8"/><path d="M23 30c5-4 13 4 18 0v15a6 6 0 0 1-6 6h-6a6 6 0 0 1-6-6z" fill="#c81e1e"/><path d="M23 30c5-4 13 4 18 0" fill="none" stroke="#fff8ec" stroke-width="2.5"/></svg>',
+  sprite_125: '<svg viewBox="0 0 64 64"><rect width="64" height="64" fill="#2a0b08"/><rect x="23" y="14" width="18" height="38" rx="6" fill="#1e8e3e"/><rect x="23" y="25" width="18" height="11" fill="#f5c342"/><circle cx="28" cy="30.5" r="1.8" fill="#1e8e3e"/><circle cx="36" cy="30.5" r="1.8" fill="#1e8e3e"/></svg>',
   choc_cookie: '<svg viewBox="0 0 64 64"><rect width="64" height="64" fill="#2a0b08"/><circle cx="32" cy="32" r="20" fill="#d99438"/><circle cx="24" cy="26" r="3.5" fill="#2b1208"/><circle cx="38" cy="24" r="3" fill="#2b1208"/><circle cx="34" cy="35" r="4" fill="#2b1208"/><circle cx="23" cy="38" r="3" fill="#2b1208"/><circle cx="41" cy="39" r="3.2" fill="#2b1208"/></svg>',
   reese_cookie: '<svg viewBox="0 0 64 64"><rect width="64" height="64" fill="#2a0b08"/><circle cx="32" cy="32" r="20" fill="#e29d3b"/><circle cx="25" cy="26" r="4" fill="#f5b841"/><circle cx="38" cy="25" r="3.5" fill="#3b190c"/><circle cx="32" cy="36" r="4.5" fill="#f5b841"/><circle cx="24" cy="38" r="3" fill="#3b190c"/><circle cx="40" cy="38" r="3.5" fill="#f5b841"/></svg>'
 };
@@ -46,14 +54,14 @@ function draw() {
   let n = 0, sub = 0, picks = [];
   ALL.forEach(i => { if (q[i.id]) { n += q[i.id]; sub += q[i.id] * i.price; picks.push(`- ${q[i.id]} x ${i.name} ($${(q[i.id]*i.price).toFixed(2)})`); } });
   const fee = n ? DEL : 0, tot = sub + fee;
-  document.getElementById("lines").innerHTML = picks.length ? picks.join("<br>") + `<br>Lobby Delivery: $${fee.toFixed(2)}` : "Tap + on any item above to build your order.";
+  document.getElementById("lines").innerHTML = picks.length ? picks.join("<br>") + `<br>Delivery Fee: $${fee.toFixed(2)}` : "Tap + on any item above to build your order.";
   document.getElementById("tot").textContent = `$${tot.toFixed(2)}`;
   document.getElementById("btot").textContent = `$${tot.toFixed(2)}`;
-  document.getElementById("bsub").textContent = `${n} ${n===1?"item":"items"} · $${fee.toFixed(2)} lobby delivery`;
+  document.getElementById("bsub").textContent = `${n} ${n===1?"item":"items"} · $${fee.toFixed(2)} delivery`;
   const name = document.getElementById("name").value.trim() || "Customer";
-  const addr = document.getElementById("addr").value.trim() || "Lobby Delivery";
+  const addr = document.getElementById("addr").value.trim() || "Delivery";
   const note = document.getElementById("note").value.trim();
-  const msg = ["FEED THE NEED ORDER", `Name: ${name}`, `Address: ${addr}`, ...(picks.length ? picks : ["- (Select items)"]), `Lobby Delivery: $${fee.toFixed(2)}`, `Total: $${tot.toFixed(2)}`, "Pay: Cash App $feedtheneed860 or Venmo @Feed-The-Need1 (No Cash)", ...(note ? [`Notes: ${note}`] : [])].join("\n");
+  const msg = ["FEED THE NEED ORDER", `Name: ${name}`, `Address: ${addr}`, ...(picks.length ? picks : ["- (Select items)"]), `Delivery Fee: $${fee.toFixed(2)}`, `Total: $${tot.toFixed(2)}`, "Pay: Cash App $feedtheneed860 or Venmo @Feed-The-Need1 (No Cash)", ...(note ? [`Notes: ${note}`] : [])].join("\n");
   document.getElementById("sms").href = `sms:${SMS}?body=${encodeURIComponent(msg)}`;
 }
 draw();
