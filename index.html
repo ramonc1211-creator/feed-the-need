@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Feed the Need | Hot Plates Delivered</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#9e1c11">
+<style>
+  :root {
+    --red: #b82114;
+    --dark-red: #630f08;
+    --bg: #240704;
+    --card: #47110b;
+    --gold: #f5b82e;
+    --cream: #fff6e0;
+    --brown: #2b140c;
+  }
+  * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+  body { margin: 0; background: var(--bg); color: var(--cream); padding-bottom: 95px; }
+  header {
+    background: linear-gradient(180deg, var(--red), var(--dark-red));
+    text-align: center; padding: 18px 14px 14px; border-bottom: 3px solid var(--gold);
+  }
+  header h1 { margin: 0; font-size: 2rem; letter-spacing: 1px; color: #fff; text-shadow: 0 2px 4px #000; }
+  .banner {
+    background: var(--gold); color: var(--brown); font-weight: 800;
+    padding: 6px 10px; border-radius: 6px; display: inline-block; margin-top: 8px; font-size: 0.85rem;
+  }
+  .sub { font-size: 0.85rem; margin-top: 8px; color: var(--cream); font-weight: 600; }
+  .fresh { color: var(--gold); font-size: 0.78rem; font-weight: 700; margin-top: 3px; letter-spacing: 0.5px; }
+  .hours-bar {
+    background: var(--brown); border-bottom: 1px solid #5c2b1a;
+    text-align: center; padding: 8px; font-size: 0.8rem; color: var(--gold); font-weight: 700;
+  }
+  .container { max-width: 540px; margin: 0 auto; padding: 12px; }
+  h2 {
+    background: var(--gold); color: var(--brown); text-align: center;
+    padding: 6px; border-radius: 6px; font-size: 1rem; margin: 18px 0 10px; letter-spacing: 0.5px;
+  }
+  .card {
+    background: var(--card); border: 1.5px solid rgba(245,184,46,0.45);
+    border-radius: 12px; padding: 12px; margin-bottom: 10px;
+  }
+  .row { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+  .title { font-weight: 800; font-size: 1rem; color: #fff; }
+  .desc { font-size: 0.82rem; color: #f2d7c2; margin-top: 3px; line-height: 1.35; }
+  .price-tag {
+    background: var(--gold); color: var(--brown); font-weight: 900;
+    padding: 4px 9px; border-radius: 20px; font-size: 0.88rem; white-space: nowrap;
+  }
+  .controls { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; align-items: center; }
+  select {
+    flex: 1; min-width: 170px; background: var(--brown); color: var(--cream);
+    border: 1px solid var(--gold); border-radius: 8px; padding: 8px; font-size: 0.82rem;
+  }
+  .btn {
+    background: var(--gold); color: var(--brown); border: none; border-radius: 8px;
+    padding: 8px 14px; font-weight: 800; font-size: 0.85rem; cursor: pointer;
+  }
+  .btn:active { transform: scale(0.97); }
+  .cart-bar {
+    position: fixed; bottom: 0; left: 0; right: 0; background: var(--brown);
+    border-top: 2px solid var(--gold); padding: 12px 16px; display: flex;
+    justify-content: space-between; align-items: center; z-index: 50;
+  }
+  .modal {
+    display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.85);
+    z-index: 100; overflow-y: auto; padding: 16px;
+  }
+  .modal-box {
+    background: var(--bg); border: 2px solid var(--gold); border-radius: 14px;
+    max-width: 500px; margin: 20px auto; padding: 16px;
+  }
+  .cart-item {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 8px 0; border-bottom: 1px solid #4a1912; font-size: 0.88rem;
+  }
+  .rm { background: #8f1d14; color: #fff; border: none; border-radius: 6px; padding: 4px 8px; font-weight: 700; }
+  input, textarea {
+    width: 100%; background: var(--brown); color: var(--cream); border: 1px solid var(--gold);
+    border-radius: 8px; padding: 10px; margin-top: 6px; margin-bottom: 12px; font-size: 0.9rem;
+  }
+  label { font-size: 0.82rem; font-weight: 700; color: var(--gold); }
+  .note-box {
+    background: var(--brown); border: 1px solid var(--gold); border-radius: 10px;
+    padding: 12px; text-align: center; font-size: 0.82rem; margin-top: 16px; line-height: 1.5;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🍲 FEED THE NEED</h1>
+  <div class="banner">HOT PLATES DELIVERED STRAIGHT TO YOUR DOOR</div>
+  <div class="sub">All Plates Include Seasoned Spanish Yellow Rice &amp; Beans</div>
+  <div class="fresh">FRESH, NEVER FROZEN &bull; COOKED TO ORDER</div>
+</header>
+
+<div class="hours-bar">
+  PRE-ORDER: 3:00 PM – 5:00 PM &nbsp;|&nbsp; OPEN: 5:00 PM – 10:00 PM
+</div>
+
+<div class="container">
+  <h2>HOT PLATES (Includes Spanish Yellow Rice &amp; Beans)</h2>
+
+  <div class="card">
+    <div class="row">
+      <div>
+        <div class="title">1. Chicken Sandwich Plate</div>
+        <div class="desc">Crispy chicken patty, bun &amp; lettuce</div>
+      </div>
+      <div class="price-tag">$9.50+</div>
+    </div>
+    <div class="controls">
+      <select id="opt-1">
+        <option value="Regular|9.50">Regular ($9.50)</option>
+        <option value="Supreme w/ Cheese & Tomato|10.50">Supreme w/ Cheese &amp; Tomato (+$1.00)</option>
+      </select>
+      <button class="btn" onclick="addOpt('1. Chicken Sandwich Plate', 'opt-1')">+ Add</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="row">
+      <div>
+        <div class="title">2. Double Burger Plate</div>
+        <div class="desc">Two juicy patties on a toasted bun</div>
+      </div>
+      <div class="price-tag">$9.50</div>
+    </div>
+    <div class="controls">
+      <select id="opt-2">
+        <option value="With Cheese|9.50">With Cheese ($9.50)</option>
+        <option value="No Cheese|9.50">Without Cheese ($9.50)</option>
+      </select>
+      <button class="btn" onclick="addOpt('2. Double Burger Plate', 'opt-2')">+ Add</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="row">
+      <div>
+        <div class="title">3. Slow-Cooked Beef Stew Plate</div>
+        <div class="desc">Tender beef simmered with celery, potatoes &amp; carrots</div>
+      </div>
+      <div class="price-tag">$10.50</div>
+    </div>
+    <div class="controls">
+      <button class="btn" onclick="addItem('3. Slow-Cooked Beef Stew Plate', 10.50)">+ Add Plate ($10.50)</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="row">
+      <div>
+        <div class="title">4. 2 Beef Empanadas Plate</div>
+        <div class="desc">Golden-fried seasoned beef empanadas</div>
+      </div>
+      <div class="price-tag">$9.50+</div>
+    </div>
+    <div class="controls">
+      <select id="opt-4">
+        <option value="Regular w/ Cheese|9.50">Regular w/ Cheese ($9.50)</option>
+        <option value="Regular No Cheese|9.50">Regular No Cheese ($9.50)</option>
+        <option value="Supreme w/ Cheese & Peppers|10.50">Supreme w/ Cheese &amp; Peppers (+$1.00)</option>
+        <option value="Supreme Peppers Only (No Cheese)|10.50">Supreme Peppers Only - No Cheese (+$1.00)</option>
+      </select>
+      <button class="btn" onclick="addOpt('4. 2 Beef Empanadas Plate', 'opt-4')">+ Add</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="row">
+      <div>
+        <div class="title">5. 5 Chicken Wings Plate</div>
+        <div class="desc">Crispy seasoned wings served hot</div>
+      </div>
+      <div class="price-tag">$10.50</div>
+    </div>
+    <div class="controls">
+      <button class="btn" onclick="addItem('5. 5 Chicken Wings Plate', 10.50)">+ Add Plate ($10.50)</button>
+    </div>
+  </div>
+
+  <h2>RICE TOPPERS</h2>
+  <div class="card">
+    <div class="row">
+      <div><div class="title">Beef Stew Au Jus on Rice</div><div class="desc">Savory beef gravy topper</div></div>
+      <button class="btn" onclick="addItem('Topper: Beef Stew Au Jus on Rice', 1.50)">+ $1.50</button>
+    </div>
+  </div>
+  <div class="card">
+    <div class="row">
+      <div><div class="title">Seasoned Empanada Beef on Rice</div><div class="desc">Savory seasoned beef topper</div></div>
+      <button class="btn" onclick="addItem('Topper: Seasoned Empanada Beef on Rice', 2.00)">+ $2.00</button>
+    </div>
+  </div>
+
+  <h2>SIDES &amp; SOLO PACKS (No Rice/Beans)</h2>
+  <div class="card">
+    <div class="row">
+      <div><div class="title">3 Giant Beef Empanadas</div><div class="desc">Solo pack (no rice/beans)</div></div>
+      <button class="btn" onclick="addItem('3 Giant Beef Empanadas (Solo)', 10.00)">+ $10.00</button>
+    </div>
+  </div>
+  <div class="card">
+    <div class="row">
+      <div><div class="title">10-Piece Chicken Wings</div><div class="desc">Wings only (no rice/beans)</div></div>
+      <button class="btn" onclick="addItem('10-Piece Chicken Wings (Solo)', 11.50)">+ $11.50</button>
+    </div>
+  </div>
+
+  <h2>DESSERT</h2>
+  <div class="card">
+    <div class="row">
+      <div><div class="title">Jumbo Hershey Chocolate Chip Cookie</div></div>
+      <button class="btn" onclick="addItem('Jumbo Hershey Choc Chip Cookie', 2.25)">+ $2.25</button>
+    </div>
+  </div>
+  <div class="card">
+    <div class="row">
+      <div><div class="title">Jumbo Reese's Peanut Butter Cup Cookie</div></div>
+      <button class="btn" onclick="addItem('Jumbo Reeses PB Cup Cookie', 2.25)">+ $2.25</button>
+    </div>
+  </div>
+
+  <div class="note-box">
+    <strong style="color:var(--gold); font-size:0.95rem;">TEXT ORDERS TO: 860-855-7042</strong><br>
+    Delivery Fee: <strong>$3.99 Flat Delivery to Lobby</strong><br>
+    <strong>Digital &amp; Card Payments Only &bull; No Cash</strong>
+  </div>
+</div>
+
+<div class="cart-bar">
+  <div>
+    <div style="font-size:0.8rem; color:var(--gold); font-weight:700;" id="cart-count">0 Items Selected</div>
+    <div style="font-size:1.1rem; font-weight:900;" id="cart-total">$0.00</div>
+  </div>
+  <button class="btn" style="padding:11px 18px; font-size:0.95rem;" onclick="openCart()">Review &amp; Text Order &rarr;</button>
+</div>
+
+<div class="modal" id="modal">
+  <div class="modal-box">
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+      <h3 style="margin:0; color:var(--gold);">Your Order</h3>
+      <button class="rm" onclick="closeCart()">Close X</button>
+    </div>
+    <div id="cart-list" style="margin:12px 0;"></div>
+    <div style="font-size:0.85rem; color:#f2d7c2; margin-bottom:12px;" id="fee-breakdown"></div>
+
+    <label>Your Name</label>
+    <input type="text" id="cust-name" placeholder="Enter your name">
+
+    <label>Delivery Address (Delivered to Lobby)</label>
+    <input type="text" id="cust-addr" placeholder="Street address / building / lobby">
+
+    <label>Payment Method (Digital &amp; Card Only - No Cash)</label>
+    <select id="cust-pay" style="width:100%; margin-top:6px; margin-bottom:12px;">
+      <option value="Credit / Debit Card">Credit / Debit Card</option>
+      <option value="Cash App Business">Cash App Business</option>
+    </select>
+
+    <label>Special Instructions (Optional)</label>
+    <textarea id="cust-notes" rows="2" placeholder="Any extra notes..."></textarea>
+
+    <button class="btn" style="width:100%; padding:14px; font-size:1rem;" onclick="sendOrder()">📲 Text Order to 860-855-7042</button>
+  </div>
+</div>
+
+<script>
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+let cart = [];
+const DELIVERY_FEE = 3.99;
+
+function addItem(name, price) {
+  cart.push({ name, price });
+  updateBar();
+}
+function addOpt(baseName, selectId) {
+  const val = document.getElementById(selectId).value.split('|');
+  cart.push({ name: `${baseName} (${val[0]})`, price: parseFloat(val[1]) });
+  updateBar();
+}
+function removeItem(i) {
+  cart.splice(i, 1);
+  updateBar();
+  renderCart();
+}
+function updateBar() {
+  const sub = cart.reduce((s, item) => s + item.price, 0);
+  const total = cart.length ? sub + DELIVERY_FEE : 0;
+  document.getElementById('cart-count').innerText = `${cart.length} Item(s) + $3.99 Delivery`;
+  document.getElementById('cart-total').innerText = `$${total.toFixed(2)}`;
+}
+function openCart() {
+  if (!cart.length) { alert('Tap + Add on at least one item first!'); return; }
+  renderCart();
+  document.getElementById('modal').style.display = 'block';
+}
+function closeCart() { document.getElementById('modal').style.display = 'none'; }
+
+function renderCart() {
+  const list = document.getElementById('cart-list');
+  list.innerHTML = '';
+  let sub = 0;
+  cart.forEach((item, idx) => {
+    sub += item.price;
+    list.innerHTML += `<div class="cart-item">
+      <span>${item.name} — <strong>$${item.price.toFixed(2)}</strong></span>
+      <button class="rm" onclick="removeItem(${idx})">X</button>
+    </div>`;
+  });
+  const total = sub + DELIVERY_FEE;
+  document.getElementById('fee-breakdown').innerHTML =
+    `Food Subtotal: $${sub.toFixed(2)}<br>Flat Lobby Delivery: $${DELIVERY_FEE.toFixed(2)}<br><strong style="color:var(--gold); font-size:1rem;">Estimated Total: $${total.toFixed(2)}</strong>`;
+}
+
+function sendOrder() {
+  const name = document.getElementById('cust-name').value.trim();
+  const addr = document.getElementById('cust-addr').value.trim();
+  const pay = document.getElementById('cust-pay').value;
+  const notes = document.getElementById('cust-notes').value.trim();
+  if (!name || !addr) { alert('Please enter your Name and Delivery Address.'); return; }
+
+  let sub = 0;
+  let lines = cart.map(item => { sub += item.price; return `- ${item.name} ($${item.price.toFixed(2)})`; }).join('\n');
+  let total = (sub + DELIVERY_FEE).toFixed(2);
+
+  let msg = `FEED THE NEED ORDER\nName: ${name}\nAddress (Lobby): ${addr}\nPayment: ${pay}\n\nITEMS:\n${lines}\n\nSubtotal: $${sub.toFixed(2)}\nDelivery Fee: $3.99\nTotal: $${total}`;
+  if (notes) msg += `\nNotes: ${notes}`;
+
+  window.location.href = `sms:8608557042?body=${encodeURIComponent(msg)}`;
+}
+</script>
+</body>
+</html>
