@@ -68,3 +68,51 @@
 <script src="app.js"></script>
 </body>
 </html>
+    .pay-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:12px; }
+    @media (max-width:480px) { .pay-grid { grid-template-columns:1fr; } }
+    .pay { display:block; text-align:center; padding:13px; border-radius:13px; text-decoration:none; font-weight:900; font-size:14px; }
+    .cash { background:var(--cash); color:#071309; }
+    .venmo { background:var(--venmo); color:#fff; }
+    .box { background:var(--panel); border:1px solid rgba(243,196,70,.35); border-radius:18px; padding:16px; margin-top:18px; }
+    input { width:100%; padding:11px 12px; margin-top:8px; border-radius:11px; border:1px solid rgba(243,196,70,.25); background:#140504; color:var(--cream); font-size:14px; }
+    .tot { display:flex; justify-content:space-between; margin-top:12px; padding-top:10px; border-top:1px solid rgba(243,196,70,.22); font-size:16px; font-weight:900; color:var(--gold); }
+    .sms { display:block; text-align:center; margin-top:12px; padding:14px; border-radius:14px; background:linear-gradient(135deg,#ffd35c 0%,#d99b1e 100%); color:#190805; font-weight:900; text-decoration:none; font-size:15px; }
+    .bar { position:fixed; left:0; right:0; bottom:0; background:rgba(20,5,4,.96); border-top:1px solid rgba(243,196,70,.35); padding:10px 14px; display:flex; justify-content:space-between; align-items:center; gap:10px; }
+    .bar a { padding:10px 14px; border-radius:11px; background:var(--gold); color:#190805; font-weight:900; text-decoration:none; font-size:13px; }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hero">
+    <span class="kicker">Fresh · Never Frozen · Cooked to Order</span>
+    <h1>Feed the <span>Need</span></h1>
+    <p class="lead">Hot plates delivered straight to your door. All plates include seasoned Spanish yellow rice &amp; beans.</p>
+    <div class="info-grid">
+      <div class="info-box"><strong>3 PM – 5 PM · 5 PM – 10 PM</strong><span>Pre-Order &amp; Open Hours</span></div>
+      <div class="info-box"><strong>$3.99 Flat Lobby Delivery</strong><span>Digital &amp; Card Only · No Cash</span></div>
+    </div>
+  </div>
+  <div id="menu"></div>
+  <div class="box" id="checkout">
+    <h2 style="margin:0 0 6px;font-size:18px;color:var(--gold);">1. Pay Cash App or Venmo</h2>
+    <p class="lead" style="margin-bottom:4px;">Digital &amp; card payments only (no cash). Send your total below, then text your order to 860-855-7042.</p>
+    <div class="pay-grid">
+      <a class="pay cash" href="https://cash.app/$feedtheneed860" target="_blank" rel="noopener noreferrer">Pay Cash App ($feedtheneed860)</a>
+      <a class="pay venmo" href="https://venmo.com/Feed-The-Need1" target="_blank" rel="noopener noreferrer">Pay Venmo (@Feed-The-Need1)</a>
+    </div>
+    <h2 style="margin:18px 0 4px;font-size:18px;color:var(--gold);">2. Text Order to 860-855-7042</h2>
+    <input id="name" placeholder="Your name" oninput="draw()" />
+    <input id="addr" placeholder="Delivery address / lobby details" oninput="draw()" />
+    <input id="note" placeholder="Notes (e.g. supreme +$1, with/without cheese)" oninput="draw()" />
+    <div id="lines" style="margin-top:10px;font-size:13px;color:var(--muted);"></div>
+    <div class="tot"><span>Total (incl. $3.99 lobby delivery)</span><span id="tot">$0.00</span></div>
+    <a class="sms" id="sms" href="#">Text Order to 860-855-7042 →</a>
+  </div>
+</div>
+<div class="bar">
+  <div><strong id="btot" style="color:var(--gold);font-size:16px;">$0.00</strong><div id="bsub" style="font-size:12px;color:var(--muted);">0 items · $3.99 lobby delivery</div></div>
+  <a href="#checkout">Checkout</a>
+</div>
+<script src="app.js"></script>
+</body>
+</html>
