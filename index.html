@@ -3,99 +3,62 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Feed the Need — Fresh Evening Hot Plates</title>
+  <title>Feed the Need — Evening Hot Plates</title>
   <style>
-    :root { --bg:#110d0b; --card:#1b1411; --card2:#251b17; --gold:#e0b341; --text:#fbf6ef; --muted:#c9b9aa; --cash:#00d632; --venmo:#008cff; --ok:#38d996; }
+    :root { --bg:#120504; --card:#220907; --card2:#310d0a; --gold:#f5c342; --gold-soft:rgba(245,195,66,.22); --cream:#fff8ec; --muted:#e5c3b2; --cash:#00d632; --venmo:#008cff; }
     * { box-sizing:border-box; }
-    body { margin:0; font-family:system-ui,sans-serif; background:radial-gradient(circle at top,#271912 0%,var(--bg) 58%); color:var(--text); padding-bottom:96px; }
-    .wrap { max-width:640px; margin:0 auto; padding:18px 16px; }
-    .badges { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px; }
-    .pill { padding:6px 11px; border-radius:999px; font-size:12px; font-weight:700; background:rgba(224,179,65,.14); border:1px solid rgba(224,179,65,.3); color:var(--gold); }
-    .pill.ok { background:rgba(56,217,150,.14); border-color:rgba(56,217,150,.35); color:var(--ok); }
-    .hero,.box { background:var(--card); border:1px solid rgba(224,179,65,.28); border-radius:16px; padding:16px; margin-top:14px; }
-    h1 { margin:0 0 6px; font-size:28px; } h1 span { color:var(--gold); }
-    p { margin:0; color:var(--muted); font-size:14px; }
-    .row { background:var(--card); border:1px solid rgba(255,255,255,.08); border-radius:14px; padding:13px; margin-top:10px; display:flex; justify-content:space-between; align-items:center; gap:10px; }
-    .row.on { border-color:var(--gold); background:var(--card2); }
-    .price { color:var(--gold); font-weight:800; margin-top:4px; font-size:14px; }
-    .qty { display:flex; align-items:center; gap:8px; }
-    .qty button { width:34px; height:34px; border-radius:9px; border:none; font-size:18px; font-weight:800; background:var(--card2); color:var(--text); cursor:pointer; }
-    .qty .plus { background:var(--gold); color:#140e09; }
+    html,body { max-width:100%; overflow-x:hidden; scroll-behavior:smooth; }
+    body { margin:0; font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif; background:radial-gradient(circle at 50% -10%,#6e140f 0%,var(--bg) 58%); color:var(--cream); padding-bottom:106px; }
+    .wrap { width:100%; max-width:600px; margin:0 auto; padding:16px 14px; }
+    .hero { background:linear-gradient(160deg,#3d0d0a 0%,#1c0706 100%); border:1px solid rgba(245,195,66,.45); border-radius:22px; padding:20px 16px; box-shadow:0 18px 36px rgba(0,0,0,.55); }
+    .tag { display:inline-block; font-size:11px; font-weight:800; letter-spacing:.08em; text-transform:uppercase; color:var(--gold); background:rgba(245,195,66,.12); border:1px solid var(--gold-soft); padding:5px 10px; border-radius:999px; }
+    h1 { margin:10px 0 6px; font-size:32px; line-height:1.08; font-weight:900; letter-spacing:-.02em; }
+    h1 span { color:var(--gold); }
+    .sub { margin:0 0 14px; font-size:14px; color:var(--muted); line-height:1.45; }
+    .meta { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+    .meta div { background:rgba(0,0,0,.35); border:1px solid rgba(245,195,66,.16); border-radius:14px; padding:10px; }
+    .meta strong { display:block; font-size:12px; color:var(--gold); }
+    .meta span { font-size:11.5px; color:var(--muted); }
+    .sec { margin:22px 0 8px; font-size:13px; font-weight:900; letter-spacing:.1em; text-transform:uppercase; color:var(--gold); }
+    .row { background:linear-gradient(180deg,var(--card) 0%,#190605 100%); border:1px solid var(--gold-soft); border-radius:16px; padding:14px; margin-top:10px; display:flex; justify-content:space-between; align-items:center; gap:12px; box-shadow:0 8px 20px rgba(0,0,0,.35); transition:transform .12s ease,border-color .15s ease; }
+    .row.on { border-color:var(--gold); background:linear-gradient(180deg,var(--card2) 0%,#220807 100%); box-shadow:0 10px 24px rgba(245,195,66,.12); }
+    .name { font-size:15px; font-weight:800; color:var(--cream); }
+    .desc { font-size:12px; color:var(--muted); margin-top:3px; line-height:1.38; }
+    .price { font-size:15px; font-weight:900; color:var(--gold); margin-top:6px; }
+    .qty { display:flex; align-items:center; gap:8px; flex-shrink:0; }
+    .qty button { width:36px; height:36px; border-radius:11px; border:1px solid rgba(245,195,66,.28); font-size:19px; font-weight:800; background:#140403; color:var(--cream); cursor:pointer; }
+    .qty button:active { transform:scale(.94); }
+    .qty .plus { background:linear-gradient(180deg,#ffd45c 0%,#d89a1c 100%); color:#190704; border:none; }
+    .qty span { min-width:20px; text-align:center; font-weight:900; font-size:15px; }
+    .box { background:linear-gradient(160deg,#2b0a08 0%,#180605 100%); border:1px solid rgba(245,195,66,.42); border-radius:20px; padding:18px 16px; margin-top:20px; box-shadow:0 14px 30px rgba(0,0,0,.48); }
     .pay-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:12px; }
     @media (max-width:480px) { .pay-grid { grid-template-columns:1fr; } }
-    .pay { display:block; text-align:center; padding:13px; border-radius:12px; text-decoration:none; font-weight:800; font-size:14px; }
+    .pay { display:block; text-align:center; padding:14px; border-radius:14px; text-decoration:none; font-weight:900; font-size:14px; box-shadow:0 6px 16px rgba(0,0,0,.35); }
     .cash { background:var(--cash); color:#071309; }
     .venmo { background:var(--venmo); color:#fff; }
-    input { width:100%; padding:10px 12px; margin-top:8px; border-radius:10px; border:1px solid rgba(255,255,255,.14); background:#100b09; color:var(--text); font-size:14px; }
-    .tot { display:flex; justify-content:space-between; margin-top:12px; padding-top:10px; border-top:1px solid rgba(255,255,255,.1); font-size:16px; font-weight:900; color:var(--gold); }
-    .sms { display:block; text-align:center; margin-top:12px; padding:14px; border-radius:13px; background:var(--gold); color:#140e09; font-weight:900; text-decoration:none; }
-    .bar { position:fixed; left:0; right:0; bottom:0; background:rgba(17,13,11,.95); border-top:1px solid rgba(224,179,65,.28); padding:10px 16px; display:flex; justify-content:space-between; align-items:center; }
-    .bar a { padding:10px 14px; border-radius:10px; background:var(--gold); color:#140e09; font-weight:900; text-decoration:none; font-size:13px; }
-  </style>
-</head>
-<body>
-<div class="wrap">
-  <div class="badges">
-    <span class="pill ok">Fresh · Never Frozen</span>
-    <span class="pill">Wethersfield &amp; Rocky Hill</span>
-    <span class="pill">$3.99 Delivery</span>
-  </div>
-  <div class="hero">
-    <h1>Feed the <span>Need</span></h1>
-    <p>Fresh, never-frozen evening hot plates with seasoned yellow Spanish rice &amp; gandules, beef stew, empanadas, wings &amp; burgers.</p>
-  </div>
-  <div id="menu"></div>
-  <div class="box" id="checkout">
-    <h2 style="margin:0 0 6px;font-size:18px;">1. Pay Cash App or Venmo</h2>
-    <p>Send your order total below, then text your name &amp; delivery address.</p>
-    <div class="pay-grid">
-      <a class="pay cash" href="https://cash.app/$feedtheneed860" target="_blank" rel="noopener noreferrer">Pay Cash App ($feedtheneed860)</a>
-      <a class="pay venmo" href="https://venmo.com/Feed-The-Need1" target="_blank" rel="noopener noreferrer">Pay Venmo (@Feed-The-Need1)</a>
-    </div>
-    <h2 style="margin:16px 0 4px;font-size:18px;">2. Text Your Order</h2>
-    <input id="name" placeholder="Your name" oninput="draw()" />
-    <input id="addr" placeholder="Delivery address (Wethersfield / Rocky Hill)" oninput="draw()" />
-    <input id="note" placeholder="Notes or payment name (optional)" oninput="draw()" />
-    <div id="lines" style="margin-top:10px;font-size:13px;color:var(--muted);"></div>
-    <div class="tot"><span>Total (incl. $3.99 delivery)</span><span id="tot">$0.00</span></div>
-    <a class="sms" id="sms" href="#">Review &amp; Text Order →</a>
-  </div>
-</div>
-<div class="bar">
-  <div><strong id="btot" style="color:var(--gold);font-size:16px;">$0.00</strong><div id="bsub" style="font-size:12px;color:var(--muted);">0 plates · $3.99 delivery</div></div>
-  <a href="#checkout">Checkout</a>
-</div>
-<script src="app.js"></script>
-</body>
-</html>
-    .pay-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:12px; }
-    @media (max-width:480px) { .pay-grid { grid-template-columns:1fr; } }
-    .pay { display:block; text-align:center; padding:13px; border-radius:13px; text-decoration:none; font-weight:900; font-size:14px; }
-    .cash { background:var(--cash); color:#071309; }
-    .venmo { background:var(--venmo); color:#fff; }
-    .box { background:var(--panel); border:1px solid rgba(243,196,70,.35); border-radius:18px; padding:16px; margin-top:18px; }
-    input { width:100%; padding:11px 12px; margin-top:8px; border-radius:11px; border:1px solid rgba(243,196,70,.25); background:#140504; color:var(--cream); font-size:14px; }
-    .tot { display:flex; justify-content:space-between; margin-top:12px; padding-top:10px; border-top:1px solid rgba(243,196,70,.22); font-size:16px; font-weight:900; color:var(--gold); }
-    .sms { display:block; text-align:center; margin-top:12px; padding:14px; border-radius:14px; background:linear-gradient(135deg,#ffd35c 0%,#d99b1e 100%); color:#190805; font-weight:900; text-decoration:none; font-size:15px; }
-    .bar { position:fixed; left:0; right:0; bottom:0; background:rgba(20,5,4,.96); border-top:1px solid rgba(243,196,70,.35); padding:10px 14px; display:flex; justify-content:space-between; align-items:center; gap:10px; }
-    .bar a { padding:10px 14px; border-radius:11px; background:var(--gold); color:#190805; font-weight:900; text-decoration:none; font-size:13px; }
+    input { width:100%; padding:12px 13px; margin-top:9px; border-radius:12px; border:1px solid rgba(245,195,66,.26); background:#120403; color:var(--cream); font-size:14px; }
+    input:focus { outline:none; border-color:var(--gold); }
+    .tot { display:flex; justify-content:space-between; margin-top:14px; padding-top:12px; border-top:1px solid rgba(245,195,66,.22); font-size:17px; font-weight:900; color:var(--gold); }
+    .sms { display:block; text-align:center; margin-top:14px; padding:15px; border-radius:15px; background:linear-gradient(180deg,#ffd663 0%,#d79919 100%); color:#190704; font-weight:900; text-decoration:none; font-size:15px; box-shadow:0 10px 24px rgba(215,153,25,.28); }
+    .bar { position:fixed; left:0; right:0; bottom:0; background:rgba(18,5,4,.96); backdrop-filter:blur(8px); border-top:1px solid rgba(245,195,66,.35); padding:10px 14px; display:flex; justify-content:space-between; align-items:center; gap:10px; }
+    .bar a { padding:11px 16px; border-radius:12px; background:linear-gradient(180deg,#ffd663 0%,#d79919 100%); color:#190704; font-weight:900; text-decoration:none; font-size:13.5px; }
   </style>
 </head>
 <body>
 <div class="wrap">
   <div class="hero">
-    <span class="kicker">Fresh · Never Frozen · Cooked to Order</span>
+    <span class="tag">Fresh · Never Frozen · Cooked to Order</span>
     <h1>Feed the <span>Need</span></h1>
-    <p class="lead">Hot plates delivered straight to your door. All plates include seasoned Spanish yellow rice &amp; beans.</p>
-    <div class="info-grid">
-      <div class="info-box"><strong>3 PM – 5 PM · 5 PM – 10 PM</strong><span>Pre-Order &amp; Open Hours</span></div>
-      <div class="info-box"><strong>$3.99 Flat Lobby Delivery</strong><span>Digital &amp; Card Only · No Cash</span></div>
+    <p class="sub">Hot plates delivered straight to your door. All plates include seasoned Spanish yellow rice &amp; beans.</p>
+    <div class="meta">
+      <div><strong>3 PM – 5 PM · 5 PM – 10 PM</strong><span>Pre-Order &amp; Open Hours</span></div>
+      <div><strong>$3.99 Flat Lobby Delivery</strong><span>Digital &amp; Card Only · No Cash</span></div>
     </div>
   </div>
   <div id="menu"></div>
   <div class="box" id="checkout">
     <h2 style="margin:0 0 6px;font-size:18px;color:var(--gold);">1. Pay Cash App or Venmo</h2>
-    <p class="lead" style="margin-bottom:4px;">Digital &amp; card payments only (no cash). Send your total below, then text your order to 860-855-7042.</p>
+    <p class="sub" style="margin-bottom:4px;">Digital &amp; card payments only (no cash). Send your total below, then text your order to 860-855-7042.</p>
     <div class="pay-grid">
       <a class="pay cash" href="https://cash.app/$feedtheneed860" target="_blank" rel="noopener noreferrer">Pay Cash App ($feedtheneed860)</a>
       <a class="pay venmo" href="https://venmo.com/Feed-The-Need1" target="_blank" rel="noopener noreferrer">Pay Venmo (@Feed-The-Need1)</a>
@@ -104,7 +67,7 @@
     <input id="name" placeholder="Your name" oninput="draw()" />
     <input id="addr" placeholder="Delivery address / lobby details" oninput="draw()" />
     <input id="note" placeholder="Notes (e.g. supreme +$1, with/without cheese)" oninput="draw()" />
-    <div id="lines" style="margin-top:10px;font-size:13px;color:var(--muted);"></div>
+    <div id="lines" style="margin-top:12px;font-size:13px;color:var(--muted);line-height:1.45;"></div>
     <div class="tot"><span>Total (incl. $3.99 lobby delivery)</span><span id="tot">$0.00</span></div>
     <a class="sms" id="sms" href="#">Text Order to 860-855-7042 →</a>
   </div>
