@@ -384,6 +384,9 @@
 (function() {
   const KEY = 'ftn_pay_method_v1';
   const FEE = 3.50;
+  let rendering = false;
+  let timer = null;
+  let lastSig = '';
 
   function findParts() {
     const els = Array.from(document.querySelectorAll('a, button'));
@@ -403,7 +406,6 @@
     }
     if (!box || box === document.body) return null;
 
-    // Find the real live receipt rendered by app.js
     const realReceipt = Array.from(box.querySelectorAll('div, pre')).find(el =>
       el.id !== 'ftn-receipt-card' &&
       !el.closest('#ftn-receipt-card') &&
@@ -417,25 +419,33 @@
 
   function mirrorReceipt(receiptCard, realReceipt) {
     if (!receiptCard) return;
+
     if (!realReceipt) {
-      receiptCard.innerHTML = `
+      const emptyHtml = `
         <div class="ftn-step-tag">Step 1 &bull; Live Order Receipt</div>
         <div class="ftn-receipt-row"><span>Tap + on items above to tally your order</span><span>$0.00</span></div>
         <div class="ftn-receipt-row"><span>Subtotal</span><span>$0.00</span></div>
         <div class="ftn-receipt-row"><span>+ Delivery Fee (Flat)</span><span>$${FEE.toFixed(2)}</span></div>
         <div class="ftn-receipt-total"><span>Total Due</span><span>$${FEE.toFixed(2)}</span></div>
       `;
+      if (lastSig !== 'EMPTY') {
+        lastSig = 'EMPTY';
+        receiptCard.innerHTML = emptyHtml;
+      }
       return;
     }
 
-    // Hide the duplicate bottom receipt and its twin total line
-    realReceipt.style.display = 'none';
+    if (realReceipt.style.display !== 'none') realReceipt.style.display = 'none';
     const nextEl = realReceipt.nextElementSibling;
-    if (nextEl && /Total \(incl\./i.test(nextEl.textContent || '')) {
+    if (nextEl && /Total \(incl\./i.test(nextEl.textContent || '') && nextEl.style.display !== 'none') {
       nextEl.style.display = 'none';
     }
 
-    const lines = (realReceipt.innerText || realReceipt.textContent || '')
+    const raw = (realReceipt.textContent || '').trim();
+    if (raw === lastSig) return;
+    lastSig = raw;
+
+    const lines = (realReceipt.innerText || raw)
       .split('\n')
       .map(s => s.trim())
       .filter(Boolean);
@@ -458,7 +468,6 @@
 
     const subtotal = items.reduce((s, it) => s + it.price, 0);
     const total = subtotal + fee;
-
     const rows = items.length
       ? items.map(it => `<div class="ftn-receipt-row"><span>${it.label}</span><span>$${it.price.toFixed(2)}</span></div>`).join('')
       : `<div class="ftn-receipt-row"><span>Tap + on items above to tally your order</span><span>$0.00</span></div>`;
@@ -472,154 +481,154 @@
     `;
   }
 
-  let obsTarget = null;
-  let observer = null;
-
   function buildUI() {
-    const parts = findParts();
-    if (!parts) return;
-    const { box, smsBtn, cashBtn, venmoBtn, copyBtns, nameInput, addrInput, notesInput, realReceipt } = parts;
-    box.id = 'ftn-checkout-shell';
+    if (rendering) return;
+    rendering = true;
+    try {
+      const parts = findParts();
+      if (!parts) return;
+      const { box, smsBtn, cashBtn, venmoBtn, copyBtns, nameInput, addrInput, notesInput, realReceipt } = parts;
+      box.id = 'ftn-checkout-shell';
 
-    Array.from(box.children).forEach(ch => {
-      const txt = (ch.textContent || '').trim();
-      if (/^1\s+Pay Cash App/i.test(txt) || /^2\s+Text Order/i.test(txt) || /^Digital & card payments only/i.test(txt)) {
-        ch.style.display = 'none';
-      }
-    });
-
-    let receiptCard = document.getElementById('ftn-receipt-card');
-    if (!receiptCard) {
-      receiptCard = document.createElement('div');
-      receiptCard.id = 'ftn-receipt-card';
-      receiptCard.className = 'ftn-receipt-card';
-      box.prepend(receiptCard);
-    }
-
-    let detailsWrap = document.getElementById('ftn-details-wrap');
-    if (!detailsWrap) {
-      detailsWrap = document.createElement('div');
-      detailsWrap.id = 'ftn-details-wrap';
-      detailsWrap.style.cssText = 'display:flex;flex-direction:column;gap:8px;';
-      const lbl = document.createElement('div');
-      lbl.className = 'ftn-step-tag';
-      lbl.textContent = 'Step 2 • Delivery Details';
-      detailsWrap.appendChild(lbl);
-      [nameInput, addrInput, notesInput].forEach(inp => { if (inp) detailsWrap.appendChild(inp); });
-      receiptCard.after(detailsWrap);
-    }
-
-    let payWrap = document.getElementById('ftn-pay-wrap');
-    if (!payWrap) {
-      payWrap = document.createElement('div');
-      payWrap.id = 'ftn-pay-wrap';
-      payWrap.style.cssText = 'display:flex;flex-direction:column;gap:8px;';
-      const lbl = document.createElement('div');
-      lbl.className = 'ftn-step-tag';
-      lbl.textContent = 'Step 3 • Pay Exact Total';
-      payWrap.appendChild(lbl);
-      if (cashBtn) payWrap.appendChild(cashBtn);
-      if (venmoBtn) payWrap.appendChild(venmoBtn);
-      if (copyBtns.length) {
-        const row = document.createElement('div');
-        row.style.cssText = 'display:grid;grid-template-columns:1fr 1fr;gap:8px;';
-        copyBtns.forEach(b => row.appendChild(b));
-        payWrap.appendChild(row);
-      }
-      const gate = document.createElement('div');
-      gate.id = 'ftn-gate-box';
-      gate.innerHTML = `
-        <div id="ftn-gate-status">LOCKED: Tap Cash App or Venmo above to unlock your order ticket</div>
-        <label id="ftn-paid-check-row">
-          <input type="checkbox" id="ftn-paid-confirm">
-          <span>I sent payment for my exact total (unlock Text Order)</span>
-        </label>
-      `;
-      payWrap.appendChild(gate);
-      detailsWrap.after(payWrap);
-    }
-
-    let note = document.getElementById('ftn-trust-note');
-    if (!note) {
-      note = document.createElement('div');
-      note.id = 'ftn-trust-note';
-      note.textContent = 'Ticket sync note: Web buttons cannot verify bank balances automatically—your SMS ticket includes your selected payment method. Est. delivery 35–45 min.';
-      payWrap.after(note);
-    }
-
-    let step4 = document.getElementById('ftn-step4-lbl');
-    if (!step4) {
-      step4 = document.createElement('div');
-      step4.id = 'ftn-step4-lbl';
-      step4.className = 'ftn-step-tag';
-      step4.textContent = 'Step 4 • Send Order Ticket';
-      note.after(step4);
-    }
-    step4.after(smsBtn);
-
-    const chk = document.getElementById('ftn-paid-confirm');
-    const statusEl = document.getElementById('ftn-gate-status');
-
-    function syncGate() {
-      const saved = sessionStorage.getItem(KEY) || '';
-      const unlocked = Boolean(saved) || (chk && chk.checked);
-      smsBtn.classList.toggle('ftn-locked-btn', !unlocked);
-      smsBtn.setAttribute('aria-disabled', String(!unlocked));
-      if (statusEl) {
-        statusEl.textContent = saved
-          ? `UNLOCKED: Payment started via ${saved} — send your ticket`
-          : (chk && chk.checked)
-            ? 'UNLOCKED: Payment confirmed — send your ticket'
-            : 'LOCKED: Tap Cash App or Venmo above to unlock your order ticket';
-      }
-    }
-
-    if (cashBtn && !cashBtn.dataset.ftnBound) {
-      cashBtn.dataset.ftnBound = '1';
-      cashBtn.addEventListener('click', () => { sessionStorage.setItem(KEY, 'Cash App'); if (chk) chk.checked = true; syncGate(); });
-    }
-    if (venmoBtn && !venmoBtn.dataset.ftnBound) {
-      venmoBtn.dataset.ftnBound = '1';
-      venmoBtn.addEventListener('click', () => { sessionStorage.setItem(KEY, 'Venmo'); if (chk) chk.checked = true; syncGate(); });
-    }
-    if (chk && !chk.dataset.ftnBound) {
-      chk.dataset.ftnBound = '1';
-      chk.addEventListener('change', () => { if (!chk.checked) sessionStorage.removeItem(KEY); syncGate(); });
-    }
-    if (!smsBtn.dataset.ftnBound) {
-      smsBtn.dataset.ftnBound = '1';
-      smsBtn.addEventListener('click', (e) => {
-        const unlocked = Boolean(sessionStorage.getItem(KEY)) || (chk && chk.checked);
-        if (!unlocked) { e.preventDefault(); e.stopImmediatePropagation(); return; }
-        const method = sessionStorage.getItem(KEY) || 'Confirmed by customer';
-        const href = smsBtn.getAttribute('href') || '';
-        if (href.startsWith('sms:') && !href.includes('PAID%20VIA')) {
-          const sep = href.includes('?') ? '&' : '?';
-          const tag = encodeURIComponent('\nPAID VIA: ' + method + ' (pending verification)');
-          smsBtn.setAttribute('href', href + (href.includes('body=') ? tag : sep + 'body=' + tag));
+      Array.from(box.children).forEach(ch => {
+        const txt = (ch.textContent || '').trim();
+        if (/^1\s+Pay Cash App/i.test(txt) || /^2\s+Text Order/i.test(txt) || /^Digital & card payments only/i.test(txt)) {
+          if (ch.style.display !== 'none') ch.style.display = 'none';
         }
-      }, true);
-    }
-
-    syncGate();
-    mirrorReceipt(receiptCard, realReceipt);
-
-    if (obsTarget !== box) {
-      if (observer) observer.disconnect();
-      obsTarget = box;
-      observer = new MutationObserver(() => {
-        const cur = findParts();
-        if (cur) mirrorReceipt(document.getElementById('ftn-receipt-card'), cur.realReceipt);
       });
-      observer.observe(box, { childList: true, subtree: true, characterData: true });
+
+      let receiptCard = document.getElementById('ftn-receipt-card');
+      if (!receiptCard) {
+        receiptCard = document.createElement('div');
+        receiptCard.id = 'ftn-receipt-card';
+        receiptCard.className = 'ftn-receipt-card';
+        box.prepend(receiptCard);
+      }
+
+      let detailsWrap = document.getElementById('ftn-details-wrap');
+      if (!detailsWrap) {
+        detailsWrap = document.createElement('div');
+        detailsWrap.id = 'ftn-details-wrap';
+        detailsWrap.style.cssText = 'display:flex;flex-direction:column;gap:8px;';
+        const lbl = document.createElement('div');
+        lbl.className = 'ftn-step-tag';
+        lbl.textContent = 'Step 2 • Delivery Details';
+        detailsWrap.appendChild(lbl);
+        [nameInput, addrInput, notesInput].forEach(inp => { if (inp) detailsWrap.appendChild(inp); });
+        receiptCard.after(detailsWrap);
+      }
+
+      let payWrap = document.getElementById('ftn-pay-wrap');
+      if (!payWrap) {
+        payWrap = document.createElement('div');
+        payWrap.id = 'ftn-pay-wrap';
+        payWrap.style.cssText = 'display:flex;flex-direction:column;gap:8px;';
+        const lbl = document.createElement('div');
+        lbl.className = 'ftn-step-tag';
+        lbl.textContent = 'Step 3 • Pay Exact Total';
+        payWrap.appendChild(lbl);
+        if (cashBtn) payWrap.appendChild(cashBtn);
+        if (venmoBtn) payWrap.appendChild(venmoBtn);
+        if (copyBtns.length) {
+          const row = document.createElement('div');
+          row.style.cssText = 'display:grid;grid-template-columns:1fr 1fr;gap:8px;';
+          copyBtns.forEach(b => row.appendChild(b));
+          payWrap.appendChild(row);
+        }
+        const gate = document.createElement('div');
+        gate.id = 'ftn-gate-box';
+        gate.innerHTML = `
+          <div id="ftn-gate-status">LOCKED: Tap Cash App or Venmo above to unlock your order ticket</div>
+          <label id="ftn-paid-check-row">
+            <input type="checkbox" id="ftn-paid-confirm">
+            <span>I sent payment for my exact total (unlock Text Order)</span>
+          </label>
+        `;
+        payWrap.appendChild(gate);
+        detailsWrap.after(payWrap);
+      }
+
+      let note = document.getElementById('ftn-trust-note');
+      if (!note) {
+        note = document.createElement('div');
+        note.id = 'ftn-trust-note';
+        note.textContent = 'Ticket sync note: Web buttons cannot verify bank balances automatically—your SMS ticket includes your selected payment method. Est. delivery 35–45 min.';
+        payWrap.after(note);
+      }
+
+      let step4 = document.getElementById('ftn-step4-lbl');
+      if (!step4) {
+        step4 = document.createElement('div');
+        step4.id = 'ftn-step4-lbl';
+        step4.className = 'ftn-step-tag';
+        step4.textContent = 'Step 4 • Send Order Ticket';
+        note.after(step4);
+      }
+      if (smsBtn.parentElement !== box || smsBtn.previousElementSibling !== step4) {
+        step4.after(smsBtn);
+      }
+
+      const chk = document.getElementById('ftn-paid-confirm');
+      const statusEl = document.getElementById('ftn-gate-status');
+
+      function syncGate() {
+        const saved = sessionStorage.getItem(KEY) || '';
+        const unlocked = Boolean(saved) || (chk && chk.checked);
+        smsBtn.classList.toggle('ftn-locked-btn', !unlocked);
+        smsBtn.setAttribute('aria-disabled', String(!unlocked));
+        if (statusEl) {
+          statusEl.textContent = saved
+            ? `UNLOCKED: Payment started via ${saved} — send your ticket`
+            : (chk && chk.checked)
+              ? 'UNLOCKED: Payment confirmed — send your ticket'
+              : 'LOCKED: Tap Cash App or Venmo above to unlock your order ticket';
+        }
+      }
+
+      if (cashBtn && !cashBtn.dataset.ftnBound) {
+        cashBtn.dataset.ftnBound = '1';
+        cashBtn.addEventListener('click', () => { sessionStorage.setItem(KEY, 'Cash App'); if (chk) chk.checked = true; syncGate(); });
+      }
+      if (venmoBtn && !venmoBtn.dataset.ftnBound) {
+        venmoBtn.dataset.ftnBound = '1';
+        venmoBtn.addEventListener('click', () => { sessionStorage.setItem(KEY, 'Venmo'); if (chk) chk.checked = true; syncGate(); });
+      }
+      if (chk && !chk.dataset.ftnBound) {
+        chk.dataset.ftnBound = '1';
+        chk.addEventListener('change', () => { if (!chk.checked) sessionStorage.removeItem(KEY); syncGate(); });
+      }
+      if (!smsBtn.dataset.ftnBound) {
+        smsBtn.dataset.ftnBound = '1';
+        smsBtn.addEventListener('click', (e) => {
+          const unlocked = Boolean(sessionStorage.getItem(KEY)) || (chk && chk.checked);
+          if (!unlocked) { e.preventDefault(); e.stopImmediatePropagation(); return; }
+          const method = sessionStorage.getItem(KEY) || 'Confirmed by customer';
+          const href = smsBtn.getAttribute('href') || '';
+          if (href.startsWith('sms:') && !href.includes('PAID%20VIA')) {
+            const sep = href.includes('?') ? '&' : '?';
+            const tag = encodeURIComponent('\nPAID VIA: ' + method + ' (pending verification)');
+            smsBtn.setAttribute('href', href + (href.includes('body=') ? tag : sep + 'body=' + tag));
+          }
+        }, true);
+      }
+
+      syncGate();
+      mirrorReceipt(receiptCard, realReceipt);
+    } finally {
+      rendering = false;
     }
+  }
+
+  function scheduleSync() {
+    clearTimeout(timer);
+    timer = setTimeout(buildUI, 120);
   }
 
   window.addEventListener('load', () => {
     buildUI();
-    document.addEventListener('click', () => {
-      setTimeout(buildUI, 40);
-      setTimeout(buildUI, 200);
+    document.addEventListener('click', (e) => {
+      if (e.target.closest('#ftn-checkout-shell')) return;
+      scheduleSync();
     });
   });
 })();
