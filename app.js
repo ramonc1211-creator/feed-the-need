@@ -102,6 +102,33 @@ function addWisps() {
   });
 }
 
+
+function renderMenu() {
+  const host = document.getElementById("menu");
+  if (!host || typeof CATS === "undefined") return;
+  host.innerHTML = CATS.map(cat => `
+    <section class="sec" id="sec_${cat.id}">
+      <h2 class="sec-title">${cat.title || cat.nav}</h2>
+      <div class="grid">
+        ${(cat.items || []).map(item => `
+          <div class="card" data-id="${item.id}">
+            <div class="card-body">
+              <div class="card-title">${item.name}</div>
+              <div class="card-desc">${item.desc || ""}</div>
+              <div class="card-price">$${Number(item.price).toFixed(2)}</div>
+            </div>
+            <div class="qty-ctl">
+              <button type="button" onclick="step('${item.id}', -1)">-</button>
+              <span id="qty_${item.id}">${q[item.id] || 0}</span>
+              <button type="button" onclick="step('${item.id}', 1)">+</button>
+            </div>
+          </div>
+        `).join("")}
+      </div>
+    </section>
+  `).join("");
+}
+
 function draw() {
   let n = 0, sub = 0, picks = [];
   for (const i of ALL) {
@@ -174,4 +201,5 @@ function ftnSyncGate() {
 }
 
 window.addEventListener("scroll", syncActiveNav, { passive: true });
+renderMenu();
 draw();
