@@ -200,32 +200,6 @@
     }
   </style>
 
-<style id="ftn-polish">
-  html { scroll-behavior: smooth; }
-  body {
-    background: radial-gradient(circle at top center, #26140c 0%, #0e0a08 42%, #0a0908 100%) !important;
-    -webkit-font-smoothing: antialiased;
-  }
-  header, .hero, section:first-of-type {
-    box-shadow: 0 18px 45px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 193, 7, 0.12) inset !important;
-  }
-  button, a, .btn, [role="button"] {
-    transition: transform 0.14s ease, box-shadow 0.18s ease, filter 0.18s ease !important;
-  }
-  button:active, a:active, .btn:active {
-    transform: scale(0.97) !important;
-    filter: brightness(0.95);
-  }
-  article, .card, .menu-item {
-    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.38) !important;
-    transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease !important;
-  }
-  article:hover, .card:hover, .menu-item:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 14px 32px rgba(0, 0, 0, 0.5) !important;
-  }
-</style>
-
 <style id="ftn-checkout-overhaul">
   /* Checkout container glow & depth */
   #checkout, .checkout, section:last-of-type {
@@ -272,59 +246,59 @@
   }
 </style>
 
-<style id="ftn-checkout-fix">
+<style id="ftn-pay-gate">
   #checkout, .checkout, .checkout-card, .checkout-section {
-    background: linear-gradient(180deg, rgba(34, 22, 16, 0.96) 0%, rgba(16, 12, 10, 0.99) 100%) !important;
-    border: 1px solid rgba(255, 193, 7, 0.4) !important;
+    background: linear-gradient(180deg, rgba(34, 22, 16, 0.98) 0%, rgba(15, 11, 9, 0.99) 100%) !important;
+    border: 1px solid rgba(255, 193, 7, 0.42) !important;
     border-radius: 22px !important;
-    box-shadow: 0 22px 50px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(255, 90, 31, 0.14) inset !important;
+    box-shadow: 0 22px 50px rgba(0, 0, 0, 0.72) !important;
     padding: 20px 16px !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 14px !important;
   }
-  #checkout input, #checkout textarea,
-  .checkout input, .checkout textarea,
-  input[type="text"], input[type="tel"], textarea {
-    background: #120e0c !important;
-    border: 1px solid rgba(255, 255, 255, 0.16) !important;
-    border-radius: 14px !important;
-    color: #fff !important;
-    padding: 13px 14px !important;
-    font-size: 14.5px !important;
-    box-shadow: inset 0 2px 6px rgba(0,0,0,0.45) !important;
+  #ftn-gate-box {
+    background: rgba(255, 193, 7, 0.08);
+    border: 1px solid rgba(255, 193, 7, 0.32);
+    border-radius: 16px;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
   }
-  #checkout input:focus, #checkout textarea:focus,
-  input[type="text"]:focus, textarea:focus {
-    outline: none !important;
-    border-color: #FFC107 !important;
-    box-shadow: 0 0 0 3px rgba(255, 193, 7, 0.22) !important;
+  #ftn-gate-status {
+    font-size: 12.5px;
+    font-weight: 800;
+    color: #FFC107;
+    letter-spacing: 0.3px;
   }
-  #order-summary, .order-summary, .cart-summary, pre {
-    background: #0c0a09 !important;
-    border: 1px dashed rgba(255, 193, 7, 0.45) !important;
-    border-radius: 14px !important;
-    padding: 14px !important;
-    font-family: ui-monospace, SFMono-Regular, Menlo, monospace !important;
-    font-size: 13px !important;
-    line-height: 1.6 !important;
-    color: #f5f0e8 !important;
+  #ftn-paid-check-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 13px;
+    color: #f3ece4;
+    cursor: pointer;
+  }
+  #ftn-paid-check-row input { width: 18px; height: 18px; accent-color: #FFC107; }
+  .ftn-locked-btn {
+    opacity: 0.45 !important;
+    filter: grayscale(0.6) !important;
+    pointer-events: none !important;
   }
   #ftn-trust-note {
     text-align: center;
     font-size: 12px;
-    color: #c8bfb5;
-    margin: 10px 0 6px;
-    padding: 8px 10px;
-    border-radius: 10px;
-    background: rgba(255, 193, 7, 0.08);
-    border: 1px solid rgba(255, 193, 7, 0.2);
+    color: #d6ccc2;
+    padding: 9px 11px;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 193, 7, 0.22);
   }
 </style>
 </head>
 <body>
-
-<div id="ftn-grand-opening" style="background:linear-gradient(90deg,#FF5A1F,#FFC107);color:#111;text-align:center;font-weight:900;font-size:12.5px;letter-spacing:1.2px;padding:10px 12px;text-transform:uppercase;box-shadow:0 4px 18px rgba(255,90,31,0.35);position:relative;z-index:50;">
-  &#127881; GRAND OPENING &bull; NOW DELIVERING IN WETHERSFIELD &amp; ROCKY HILL &bull; $3.50 FLAT DELIVERY
-</div>
-
+<div id="ftn-grand-opening" style="background:linear-gradient(90deg,#FF5A1F,#FFC107);color:#111;text-align:center;font-weight:900;font-size:12.5px;letter-spacing:1.2px;padding:10px 12px;text-transform:uppercase;box-shadow:0 4px 18px rgba(255,90,31,0.35);position:relative;z-index:50;">&#127881; GRAND OPENING &bull; NOW DELIVERING IN WETHERSFIELD &amp; ROCKY HILL &bull; $3.50 FLAT DELIVERY</div>
 
 <div style="background:linear-gradient(90deg,#FF5A1F,#FFC107);color:#111;text-align:center;font-weight:900;font-size:13px;letter-spacing:1.4px;padding:9px 12px;text-transform:uppercase;box-shadow:0 4px 18px rgba(255,90,31,0.35);">
   &#127881; GRAND OPENING &bull; NOW DELIVERING IN WETHERSFIELD &amp; ROCKY HILL &bull; $3.50 FLAT DELIVERY
@@ -372,19 +346,73 @@
 <div class="toast" id="toast"></div>
 <script src="app.js"></script>
 
-<script id="ftn-ux-reorder">
+<script id="ftn-pay-gate">
 (function() {
-  // Add trust cue near the Text Order button
-  const btns = Array.from(document.querySelectorAll('a, button'));
-  const smsBtn = btns.find(el => /Text Order/i.test(el.textContent));
-  if (smsBtn && !document.getElementById('ftn-trust-note')) {
-    const note = document.createElement('div');
-    note.id = 'ftn-trust-note';
-    note.textContent = 'Step: Review total, fill Name & Address, pay via Cash App/Venmo, then tap Text Order to confirm. Est. delivery 35-45 min.';
-    smsBtn.parentNode.insertBefore(note, smsBtn);
+  const KEY = 'ftn_pay_method_v1';
+  const els = Array.from(document.querySelectorAll('a, button'));
+  const cashBtn = els.find(el => /Cash App/i.test(el.textContent) && !/Copy/i.test(el.textContent));
+  const venmoBtn = els.find(el => /Venmo/i.test(el.textContent) && !/Copy/i.test(el.textContent));
+  const smsBtn = els.find(el => /Text Order/i.test(el.textContent));
+  if (!smsBtn) return;
+
+  const box = document.createElement('div');
+  box.id = 'ftn-gate-box';
+  box.innerHTML = `
+    <div id="ftn-gate-status">LOCKED: Tap Cash App or Venmo above to unlock your order ticket</div>
+    <label id="ftn-paid-check-row">
+      <input type="checkbox" id="ftn-paid-confirm">
+      <span>I sent payment for my exact total (unlock Text Order)</span>
+    </label>
+  `;
+  smsBtn.parentNode.insertBefore(box, smsBtn);
+
+  const note = document.createElement('div');
+  note.id = 'ftn-trust-note';
+  note.textContent = 'Ticket sync note: Web buttons cannot verify bank balances automatically—your SMS ticket will include your selected payment method. Est. delivery 35–45 min.';
+  smsBtn.parentNode.insertBefore(note, smsBtn);
+
+  const chk = document.getElementById('ftn-paid-confirm');
+  const statusEl = document.getElementById('ftn-gate-status');
+
+  function syncState() {
+    const saved = sessionStorage.getItem(KEY) || '';
+    const unlocked = Boolean(saved) || chk.checked;
+    smsBtn.classList.toggle('ftn-locked-btn', !unlocked);
+    smsBtn.setAttribute('aria-disabled', String(!unlocked));
+    if (saved) {
+      statusEl.textContent = 'UNLOCKED: Payment started via ' + saved + ' — ready to send ticket';
+    } else if (chk.checked) {
+      statusEl.textContent = 'UNLOCKED: Payment confirmed — ready to send ticket';
+    } else {
+      statusEl.textContent = 'LOCKED: Tap Cash App or Venmo above to unlock your order ticket';
+    }
   }
+
+  if (cashBtn) cashBtn.addEventListener('click', () => { sessionStorage.setItem(KEY, 'Cash App'); chk.checked = true; syncState(); });
+  if (venmoBtn) venmoBtn.addEventListener('click', () => { sessionStorage.setItem(KEY, 'Venmo'); chk.checked = true; syncState(); });
+  chk.addEventListener('change', () => {
+    if (!chk.checked) sessionStorage.removeItem(KEY);
+    syncState();
+  });
+
+  smsBtn.addEventListener('click', (e) => {
+    const unlocked = Boolean(sessionStorage.getItem(KEY)) || chk.checked;
+    if (!unlocked) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      return;
+    }
+    const method = sessionStorage.getItem(KEY) || 'Confirmed by customer';
+    const href = smsBtn.getAttribute('href') || '';
+    if (href.startsWith('sms:') && !href.includes('PAID%20VIA')) {
+      const sep = href.includes('?') ? '&' : '?';
+      const tag = encodeURIComponent('\nPAID VIA: ' + method + ' (pending verification)');
+      smsBtn.setAttribute('href', href + (href.includes('body=') ? tag : sep + 'body=' + tag));
+    }
+  }, true);
+
+  syncState();
 })();
 </script>
-
 </body>
 </html>
