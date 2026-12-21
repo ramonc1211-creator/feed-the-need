@@ -1,0 +1,4 @@
+.ftn_backup/
+*.bak*
+*.backup.*
+.ftn_art.py
