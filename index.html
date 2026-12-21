@@ -1,254 +1,246 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>FEED THE NEED — Delivery Only</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Feed the Need — Fresh Hot Plates Delivered</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,800;9..144,900&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
   <style>
     :root {
-      --orange: #FF5A1F;
-      --gold: #FFC107;
-      --bg: #0E0E0E;
-      --card: #1A1A1A;
-      --border: #2E2E2E;
-      --text: #FFFFFF;
-      --muted: #B3B3B3;
+      --bg:#0e0302; --surface:#1b0705; --surface2:#280b08; --gold:#f6c445;
+      --gold-dim:rgba(246,196,69,.22); --cream:#fff9ef; --muted:#dec0b0;
+      --cash:#00d632; --venmo:#008cff;
     }
-
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-
+    * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+    html,body { max-width:100%; overflow-x:hidden; scroll-behavior:smooth; }
     body {
-      background: var(--bg);
-      color: var(--text);
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      padding: 14px 14px 44px;
+      margin:0; font-family:'Plus Jakarta Sans',system-ui,sans-serif;
+      background:radial-gradient(ellipse at 50% -5%,#7c160f 0%,#260705 42%,var(--bg) 82%);
+      color:var(--cream); padding-bottom:118px;
     }
-
-    .wrap { max-width: 560px; margin: 0 auto; }
-
+    .wrap { position:relative; z-index:5; width:100%; max-width:600px; margin:0 auto; padding:14px 14px 24px; }
     .hero {
-      background: linear-gradient(180deg, #221914 0%, #161616 100%);
-      border: 2px solid var(--orange);
-      border-radius: 18px;
-      padding: 22px 16px;
-      text-align: center;
-      margin-bottom: 14px;
+      position:relative; overflow:hidden;
+      background:linear-gradient(155deg,#470f0b 0%,#1d0605 70%,#140403 100%);
+      border:1px solid rgba(246,196,69,.45); border-radius:24px; padding:20px 16px 18px;
+      box-shadow:0 22px 44px rgba(0,0,0,.65), inset 0 1px 0 rgba(255,255,255,.1);
     }
-
-    .brand {
-      color: var(--gold);
-      font-size: 34px;
-      font-weight: 900;
-      letter-spacing: 1px;
-      text-transform: uppercase;
-    }
-
+    .brand-top { display:flex; align-items:center; justify-content:space-between; gap:10px; }
     .pill {
-      margin-top: 10px;
-      display: inline-block;
-      background: var(--orange);
-      color: #fff;
-      font-size: 13px;
-      font-weight: 800;
-      padding: 7px 16px;
-      border-radius: 999px;
-      text-transform: uppercase;
+      display:inline-flex; align-items:center; gap:6px; font-size:11px; font-weight:800;
+      letter-spacing:.07em; text-transform:uppercase; color:var(--gold);
+      background:rgba(246,196,69,.12); border:1px solid var(--gold-dim);
+      padding:5px 11px; border-radius:999px;
     }
-
-    .towns {
-      margin-top: 10px;
-      color: var(--gold);
-      font-size: 13px;
-      font-weight: 800;
-      letter-spacing: 0.8px;
-      text-transform: uppercase;
+    .dot { width:7px; height:7px; border-radius:50%; background:#2ee66b; box-shadow:0 0 8px #2ee66b; }
+    h1 {
+      font-family:'Fraunces',Georgia,serif; margin:12px 0 6px; font-size:35px;
+      line-height:1.04; font-weight:900; letter-spacing:-.02em;
     }
-
-    .meta {
-      margin-top: 12px;
-      padding-top: 12px;
-      border-top: 1px solid var(--border);
-      color: var(--muted);
-      font-size: 13px;
-      font-weight: 600;
+    h1 span { color:var(--gold); }
+    .sub { margin:0 0 14px; font-size:13.5px; color:var(--muted); line-height:1.48; }
+    .badges { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+    .badge {
+      background:rgba(0,0,0,.38); border:1px solid rgba(246,196,69,.18);
+      border-radius:14px; padding:10px 11px;
     }
-
-    .meta strong { color: #fff; }
-
-    .sides-bar {
-      background: #1B1510;
-      border: 1px solid rgba(255, 193, 7, 0.45);
-      color: var(--gold);
-      border-radius: 12px;
-      padding: 11px 14px;
-      text-align: center;
-      font-size: 13px;
-      font-weight: 700;
-      margin-bottom: 16px;
+    .badge strong { display:block; font-size:12.5px; color:var(--gold); font-weight:800; }
+    .badge span { font-size:11.5px; color:var(--muted); }
+    .nav-wrap {
+      position:sticky; top:0; z-index:20; margin:14px -14px 4px; padding:10px 14px;
+      background:rgba(14,3,2,.92); backdrop-filter:blur(10px);
+      border-bottom:1px solid rgba(246,196,69,.16);
+      display:flex; gap:8px; overflow-x:auto; scrollbar-width:none;
     }
-
+    .nav-wrap::-webkit-scrollbar { display:none; }
+    .nav-pill {
+      flex-shrink:0; text-decoration:none; font-size:12px; font-weight:800;
+      color:var(--cream); background:var(--surface); border:1px solid var(--gold-dim);
+      padding:7px 13px; border-radius:999px; transition:background .16s ease, color .16s ease;
+    }
+    .nav-pill.active { background:var(--gold); color:#1a0604; border-color:var(--gold); }
+    .sec {
+      margin:20px 0 8px; font-size:12.5px; font-weight:800; letter-spacing:.09em;
+      text-transform:uppercase; color:var(--gold); scroll-margin-top:58px;
+    }
     .card {
-      display: flex;
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      overflow: hidden;
-      margin-bottom: 14px;
+      background:linear-gradient(180deg,var(--surface) 0%,#140403 100%);
+      border:1px solid var(--gold-dim); border-radius:18px; padding:13px; margin-top:10px;
+      box-shadow:0 10px 24px rgba(0,0,0,.42); transition:transform .16s ease, border-color .18s ease;
     }
-
+    .card:active { transform:scale(.985); }
+    .card.on {
+      border-color:var(--gold);
+      background:linear-gradient(180deg,var(--surface2) 0%,#1a0605 100%);
+      box-shadow:0 12px 28px rgba(246,196,69,.14);
+    }
+    .card-top { display:flex; align-items:center; justify-content:space-between; gap:12px; }
     .thumb {
-      width: 116px;
-      min-height: 124px;
-      object-fit: cover;
-      flex-shrink: 0;
-      background: #242424;
+      position:relative; width:74px; height:74px; border-radius:16px; flex-shrink:0;
+      border:1px solid rgba(246,196,69,.32); background:#130403;
+      box-shadow:inset 0 0 14px rgba(0,0,0,.6); overflow:visible;
     }
-
-    .body {
-      padding: 13px 14px;
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 8px;
+    .thumb svg.food-art { width:100%; height:100%; display:block; border-radius:15px; overflow:hidden; }
+    .thumb svg.wisp-layer {
+      position:absolute; inset:-6px 0 0 0; width:100%; height:calc(100% + 6px);
+      pointer-events:none; z-index:4; overflow:visible;
     }
-
-    .row {
-      display: flex;
-      justify-content: space-between;
-      align-items: baseline;
-      gap: 8px;
+    @keyframes wispFloat {
+      0% { transform:translate3d(0, 4px, 0); opacity:0; }
+      30% { opacity:.75; }
+      70% { transform:translate3d(2px, -4px, 0); opacity:.45; }
+      100% { transform:translate3d(-1px, -10px, 0); opacity:0; }
     }
-
-    .title { font-size: 16px; font-weight: 800; }
-    .price { font-size: 17px; font-weight: 900; color: var(--gold); white-space: nowrap; }
-    .desc { font-size: 12.5px; color: var(--muted); line-height: 1.35; }
-
-    .foot-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
+    .wisp-stroke {
+      fill:none; stroke:#fff9ef; stroke-width:2; stroke-linecap:round;
+      animation:wispFloat 2.7s ease-in-out infinite;
     }
-
-    .tag {
-      font-size: 11px;
-      font-weight: 800;
-      color: var(--orange);
-      text-transform: uppercase;
+    .wisp-stroke.s2 { stroke:#f6c445; animation-delay:.9s; animation-duration:3.1s; }
+    .wisp-stroke.s3 { animation-delay:1.7s; animation-duration:2.5s; }
+    .info { flex:1; min-width:0; }
+    .name { font-size:15.5px; font-weight:800; color:var(--cream); line-height:1.22; }
+    .desc { font-size:12px; color:var(--muted); margin-top:4px; line-height:1.38; }
+    .price-row { display:flex; align-items:center; gap:8px; margin-top:7px; }
+    .price { font-size:15.5px; font-weight:800; color:var(--gold); }
+    .tag-mini {
+      font-size:10px; font-weight:800; text-transform:uppercase; letter-spacing:.05em;
+      padding:2px 7px; border-radius:6px; background:rgba(246,196,69,.14); color:var(--gold);
     }
-
-    .order-btn {
-      background: var(--gold);
-      color: #111;
-      text-decoration: none;
-      font-size: 12px;
-      font-weight: 900;
-      padding: 6px 12px;
-      border-radius: 8px;
-      text-transform: uppercase;
+    .qty { display:flex; align-items:center; gap:7px; flex-shrink:0; }
+    .qty button {
+      width:36px; height:36px; border-radius:11px; border:1px solid rgba(246,196,69,.3);
+      font-size:19px; font-weight:800; background:#120302; color:var(--cream); cursor:pointer;
     }
-
-    .footer {
-      margin-top: 18px;
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 18px 14px;
-      text-align: center;
+    .qty button:active { transform:scale(.93); }
+    .qty .plus { background:linear-gradient(180deg,#ffd86b 0%,#d79618 100%); color:#1a0604; border:none; }
+    .qty span { min-width:20px; text-align:center; font-weight:800; font-size:15px; }
+    .opts { display:flex; flex-wrap:wrap; gap:6px; margin-top:10px; padding-top:9px; border-top:1px dashed rgba(246,196,69,.18); }
+    .opt-btn {
+      font-size:11.5px; font-weight:700; padding:5px 10px; border-radius:9px;
+      border:1px solid rgba(246,196,69,.28); background:#120302; color:var(--muted); cursor:pointer;
     }
-
-    .url { color: var(--gold); font-size: 18px; font-weight: 900; }
-    .sub { color: var(--muted); font-size: 12.5px; margin-top: 6px; }
+    .opt-btn.active { background:rgba(246,196,69,.18); border-color:var(--gold); color:var(--gold); }
+    .checkout {
+      background:linear-gradient(160deg,#2c0a08 0%,#150403 100%);
+      border:1px solid rgba(246,196,69,.45); border-radius:22px; padding:18px 16px;
+      margin-top:24px; box-shadow:0 16px 34px rgba(0,0,0,.55); transition:box-shadow .25s ease;
+    }
+    .step-hd { display:flex; align-items:center; gap:9px; margin:0 0 6px; font-size:17px; font-weight:800; color:var(--gold); }
+    .step-num {
+      width:24px; height:24px; border-radius:50%; background:var(--gold); color:#1a0604;
+      display:inline-flex; align-items:center; justify-content:center; font-size:13px; font-weight:900;
+    }
+    .pay-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:12px; }
+    @media (max-width:480px) { .pay-grid { grid-template-columns:1fr; } }
+    .pay {
+      display:block; text-align:center; padding:14px; border-radius:14px;
+      text-decoration:none; font-weight:800; font-size:14px; box-shadow:0 6px 16px rgba(0,0,0,.35);
+    }
+    .cash { background:var(--cash); color:#061409; }
+    .venmo { background:var(--venmo); color:#fff; }
+    .copy-row { display:flex; gap:8px; margin-top:8px; }
+    .copy-btn {
+      flex:1; padding:8px; border-radius:10px; border:1px solid rgba(246,196,69,.25);
+      background:rgba(0,0,0,.35); color:var(--muted); font-size:11.5px; font-weight:700; cursor:pointer;
+    }
+    input {
+      width:100%; padding:12px 13px; margin-top:9px; border-radius:12px;
+      border:1px solid rgba(246,196,69,.28); background:#100302; color:var(--cream); font-size:14px;
+    }
+    input:focus { outline:none; border-color:var(--gold); }
+    .receipt {
+      margin-top:13px; padding:12px; border-radius:13px;
+      background:rgba(0,0,0,.38); border:1px solid rgba(246,196,69,.18);
+      font-size:13px; color:var(--muted); line-height:1.5;
+    }
+    .tot {
+      display:flex; justify-content:space-between; margin-top:12px; padding-top:12px;
+      border-top:1px solid rgba(246,196,69,.24); font-size:17.5px; font-weight:900; color:var(--gold);
+    }
+    @keyframes pulseGlow {
+      0%,100% { box-shadow:0 10px 24px rgba(215,150,24,.28); }
+      50% { box-shadow:0 12px 32px rgba(246,196,69,.5); }
+    }
+    @keyframes popTotal {
+      0% { transform:scale(1); }
+      45% { transform:scale(1.1); color:#fff9ef; }
+      100% { transform:scale(1); }
+    }
+    .sms {
+      display:block; text-align:center; margin-top:14px; padding:15px; border-radius:15px;
+      background:linear-gradient(180deg,#ffd86b 0%,#d79618 100%); color:#1a0604;
+      font-weight:900; text-decoration:none; font-size:15px;
+      animation:pulseGlow 2.6s ease-in-out infinite;
+    }
+    .pop { animation:popTotal .28s ease-out; }
+    .bar {
+      position:fixed; left:0; right:0; bottom:0; z-index:30;
+      background:rgba(14,3,2,.96); backdrop-filter:blur(10px);
+      border-top:1px solid rgba(246,196,69,.38); padding:10px 14px;
+      display:flex; justify-content:space-between; align-items:center; gap:10px;
+    }
+    .bar button {
+      padding:11px 18px; border-radius:12px; border:none; cursor:pointer;
+      background:linear-gradient(180deg,#ffd86b 0%,#d79618 100%);
+      color:#1a0604; font-weight:900; font-size:13.5px;
+    }
+    .toast {
+      position:fixed; left:50%; bottom:82px; transform:translate(-50%, 14px);
+      z-index:40; background:#280b08; color:var(--gold);
+      border:1px solid var(--gold); border-radius:999px;
+      padding:9px 16px; font-size:12.5px; font-weight:800;
+      box-shadow:0 12px 28px rgba(0,0,0,.65);
+      opacity:0; pointer-events:none; transition:opacity .2s ease, transform .22s ease;
+    }
+    .toast.show { opacity:1; transform:translate(-50%, 0); }
+    @media (prefers-reduced-motion:reduce) {
+      .card, .nav-pill, .wisp-stroke, .sms, .pop, .toast { animation:none !important; transition:none !important; }
+    }
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <section class="hero">
-      <div class="brand">Feed The Need</div>
-      <div class="pill">Delivery Only &bull; 11 AM &ndash; 10 PM</div>
-      <div class="towns">Wethersfield &amp; Rocky Hill</div>
-      <div class="meta"><strong>Plates From $9.00</strong> &bull; $3.25 Flat Delivery &bull; Card Only</div>
-    </section>
-
-    <div class="sides-bar">
-      Every Plate Includes Spanish Yellow Rice, Beans &amp; Corn Bread Mini Muffin
+<div class="wrap">
+  <div class="hero">
+    <div class="brand-top">
+      <span class="pill"><span class="dot"></span> Fresh · Never Frozen</span>
+      <span style="font-size:11.5px;font-weight:800;color:var(--gold);">860-855-7042</span>
     </div>
-
-    <article class="card">
-      <img class="thumb" src="https://images.unsplash.com/photo-1626082927389-6cd097cdc6ec?auto=format&fit=crop&w=400&q=80" alt="Chicken Sandwich" onerror="this.style.display='none'">
-      <div class="body">
-        <div>
-          <div class="row"><h2 class="title">1. Chicken Sandwich</h2><span class="price">$9.00</span></div>
-          <p class="desc">Crispy fried chicken sandwich on a toasted bun with fresh lettuce.</p>
-        </div>
-        <div class="foot-row">
-          <span class="tag">Cooked to order</span>
-          <a class="order-btn" href="#order">Select</a>
-        </div>
-      </div>
-    </article>
-
-    <article class="card">
-      <img class="thumb" src="https://images.unsplash.com/photo-1550547660-d9450f859349?auto=format&fit=crop&w=400&q=80" alt="2 Burgers" onerror="this.style.display='none'">
-      <div class="body">
-        <div>
-          <div class="row"><h2 class="title">2. 2 Burgers</h2><span class="price">$9.00</span></div>
-          <p class="desc">Two freshly grilled burgers on toasted buns, with or without cheese.</p>
-        </div>
-        <div class="foot-row">
-          <span class="tag">Hot off the grill</span>
-          <a class="order-btn" href="#order">Select</a>
-        </div>
-      </div>
-    </article>
-
-    <article class="card">
-      <img class="thumb" src="https://images.unsplash.com/photo-1604908176997-125f25cc6f3d?auto=format&fit=crop&w=400&q=80" alt="Beef Stew" onerror="this.style.display='none'">
-      <div class="body">
-        <div>
-          <div class="row"><h2 class="title">3. Beef Stew</h2><span class="price">$10.00</span></div>
-          <p class="desc">Slow-cooked beef stew with potatoes and carrots in rich gravy.</p>
-        </div>
-        <div class="foot-row">
-          <span class="tag">Hearty plate</span>
-          <a class="order-btn" href="#order">Select</a>
-        </div>
-      </div>
-    </article>
-
-    <article class="card">
-      <img class="thumb" src="https://images.unsplash.com/photo-1601050690597-df0568f70950?auto=format&fit=crop&w=400&q=80" alt="2 Beef Empanadas" onerror="this.style.display='none'">
-      <div class="body">
-        <div>
-          <div class="row"><h2 class="title">4. 2 Beef Empanadas</h2><span class="price">$9.00</span></div>
-          <p class="desc">Two golden-fried seasoned beef empanadas.</p>
-        </div>
-        <div class="foot-row">
-          <span class="tag">Crispy shell</span>
-          <a class="order-btn" href="#order">Select</a>
-        </div>
-      </div>
-    </article>
-
-    <article class="card">
-      <img class="thumb" src="https://images.unsplash.com/photo-1567620832903-9fc6debc209f?auto=format&fit=crop&w=400&q=80" alt="5 Chicken Wings" onerror="this.style.display='none'">
-      <div class="body">
-        <div>
-          <div class="row"><h2 class="title">5. 5 Chicken Wings</h2><span class="price">$10.00</span></div>
-          <p class="desc">Five crispy seasoned chicken wings fried fresh.</p>
-        </div>
-        <div class="foot-row">
-          <span class="tag">Crispy &amp; hot</span>
-          <a class="order-btn" href="#order">Select</a>
-        </div>
-      </div>
-    </article>
-
-    <footer id="order" class="footer">
-      <div class="url">WWW.FEEDTHENEED.SHOP</div>
-      <div class="sub">Delivery Only &bull; $3.25 Flat Fee &bull; Card Payments Only</div>
-    </footer>
+    <h1>Feed the <span>Need</span></h1>
+    <p class="sub">Cooked-to-order hot plates delivered in Wethersfield &amp; Rocky Hill. Every hot plate includes seasoned Spanish yellow rice &amp; beans.</p>
+    <div class="badges">
+      <div class="badge"><strong>3 PM – 5 PM · 5 PM – 10 PM</strong><span>Pre-Order &amp; Open Delivery</span></div>
+      <div class="badge"><strong>$3.99 Flat Delivery Fee</strong><span>Digital &amp; Card Only · No Cash</span></div>
+    </div>
   </div>
+  <div class="nav-wrap" id="catnav"></div>
+  <div id="menu"></div>
+  <div class="checkout" id="checkout">
+    <div class="step-hd"><span class="step-num">1</span> Pay Cash App or Venmo</div>
+    <p class="sub" style="margin-bottom:4px;">Digital &amp; card payments only (no cash). Send your exact total below, then text your order.</p>
+    <div class="pay-grid">
+      <a class="pay cash" href="https://cash.app/$feedtheneed860" target="_blank" rel="noopener noreferrer">Pay Cash App ($feedtheneed860)</a>
+      <a class="pay venmo" href="https://venmo.com/Feed-The-Need1" target="_blank" rel="noopener noreferrer">Pay Venmo (@Feed-The-Need1)</a>
+    </div>
+    <div class="copy-row">
+      <button type="button" class="copy-btn" onclick="copyTag('$feedtheneed860',this)">Copy $feedtheneed860</button>
+      <button type="button" class="copy-btn" onclick="copyTag('@Feed-The-Need1',this)">Copy @Feed-The-Need1</button>
+    </div>
+    <div class="step-hd" style="margin-top:20px;"><span class="step-num">2</span> Text Order to 860-855-7042</div>
+    <input id="name" placeholder="Your name" oninput="draw()" />
+    <input id="addr" placeholder="Delivery address (Wethersfield / Rocky Hill)" oninput="draw()" />
+    <input id="note" placeholder="Extra notes (optional)" oninput="draw()" />
+    <div class="receipt" id="lines"></div>
+    <div class="tot"><span>Total (incl. $3.99 delivery)</span><span id="tot">$0.00</span></div>
+    <a class="sms" id="sms" href="#">Text Order to 860-855-7042 →</a>
+  </div>
+</div>
+<div class="bar">
+  <div><strong id="btot" style="color:var(--gold);font-size:17px;">$0.00</strong><div id="bsub" style="font-size:12px;color:var(--muted);">0 items · $3.99 delivery</div></div>
+  <button type="button" onclick="goCheckout()">Checkout ↓</button>
+</div>
+<div class="toast" id="toast"></div>
+<script src="app.js"></script>
 </body>
 </html>
