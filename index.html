@@ -384,16 +384,89 @@
 (function() {
   const KEY = 'ftn_pay_method_v1';
   const FEE = 3.50;
+  const cart = new Map();
+
+  function parsePrice(text) {
+    const m = String(text || '').match(/\$([0-9]+(?:\.[0-9]{1,2})?)/);
+    return m ? parseFloat(m[1]) : 0;
+  }
+
+  function findCardFromBtn(btn) {
+    let el = btn.parentElement;
+    for (let i = 0; i < 6 && el && el !== document.body; i++) {
+      const txt = el.innerText || el.textContent || '';
+      const hasPrice = /\$[0-9]+\.[0-9]{2}/.test(txt);
+      const hasPlusMinus = /\+/.test(txt) && /-/.test(txt);
+      if (hasPrice && hasPlusMinus && txt.length < 500) return el;
+      el = el.parentElement;
+    }
+    return null;
+  }
+
+  function extractItem(card) {
+    const lines = (card.innerText || card.textContent || '')
+      .split('\n')
+      .map(s => s.trim())
+      .filter(Boolean);
+    const priceLine = lines.find(l => /^\$[0-9]+\.[0-9]{2}$/.test(l)) || lines.find(l => /\$[0-9]+\.[0-9]{2}/.test(l));
+    const price = parsePrice(priceLine);
+    const name = lines.find(l =>
+      l !== priceLine &&
+      !/^[+-]$/.test(l) &&
+      !/^[0-9]+$/.test(l) &&
+      !/^Thick |^Chilled |^Seasoned /i.test(l) &&
+      l.length > 2
+    ) || lines[0] || 'Item';
+
+    // Find quantity number next to + / -
+    let qty = 0;
+    const numEl = Array.from(card.querySelectorAll('span, div, strong, b')).find(n => /^[0-9]+$/.test((n.textContent || '').trim()));
+    if (numEl) qty = parseInt(numEl.textContent.trim(), 10) || 0;
+    return { name, price, qty };
+  }
+
+  function syncFromCard(card, delta) {
+    if (!card) return;
+    const info = extractItem(card);
+    if (!info.price) return;
+    const prev = cart.get(info.name) || { name: info.name, price: info.price, qty: 0 };
+    const nextQty = info.qty > 0 ? info.qty : Math.max(0, prev.qty + delta);
+    if (nextQty <= 0) cart.delete(info.name);
+    else cart.set(info.name, { name: info.name, price: info.price, qty: nextQty });
+    renderReceipt();
+  }
+
+  function renderReceipt() {
+    const receiptCard = document.getElementById('ftn-receipt-card');
+    if (!receiptCard) return;
+
+    const entries = Array.from(cart.values()).filter(x => x.qty > 0);
+    const subtotal = entries.reduce((sum, x) => sum + x.price * x.qty, 0);
+    const total = subtotal + FEE;
+
+    const rows = entries.length
+      ? entries.map(x => {
+          const line = x.price * x.qty;
+          return `<div class="ftn-receipt-row"><span>${x.qty}x ${x.name}</span><span>$${line.toFixed(2)}</span></div>`;
+        }).join('')
+      : `<div class="ftn-receipt-row"><span>Tap + on items above to tally your order</span><span>$0.00</span></div>`;
+
+    receiptCard.innerHTML = `
+      <div class="ftn-step-tag">Step 1 &bull; Live Order Receipt</div>
+      ${rows}
+      <div class="ftn-receipt-row"><span>Items Subtotal</span><span>$${subtotal.toFixed(2)}</span></div>
+      <div class="ftn-receipt-row"><span>+ Delivery Fee (Flat)</span><span>$${FEE.toFixed(2)}</span></div>
+      <div class="ftn-receipt-total"><span>Total Due</span><span>$${total.toFixed(2)}</span></div>
+    `;
+  }
 
   function findParts() {
     const els = Array.from(document.querySelectorAll('a, button'));
     const smsBtn = els.find(el => /Text Order/i.test(el.textContent));
     if (!smsBtn) return null;
-
     const cashBtn = els.find(el => /Pay Cash App/i.test(el.textContent));
     const venmoBtn = els.find(el => /Pay Venmo/i.test(el.textContent));
-    const copyBtns = els.filter(el => /^Copy\s/i.test(el.textContent.trim()));
-
+    const copyBtns = els.filter(el => /^Copy\s/i.test((el.textContent || '').trim()));
     const nameInput = document.querySelector('input[placeholder*="name" i]');
     const addrInput = document.querySelector('input[placeholder*="address" i]');
     const notesInput = document.querySelector('input[placeholder*="notes" i], textarea[placeholder*="notes" i]');
@@ -404,58 +477,13 @@
       box = box.parentElement;
     }
     if (!box || box === document.body) return null;
-
-    const summaryEl = Array.from(box.querySelectorAll('div, pre')).find(el =>
-      el.id !== 'ftn-receipt-card' &&
-      !el.closest('#ftn-receipt-card') &&
-      /Delivery Fee:/i.test(el.textContent) &&
-      !el.querySelector('input')
-    );
-
-    return { box, smsBtn, cashBtn, venmoBtn, copyBtns, nameInput, addrInput, notesInput, summaryEl };
+    return { box, smsBtn, cashBtn, venmoBtn, copyBtns, nameInput, addrInput, notesInput };
   }
 
-  function parseItems(summaryEl) {
-    if (!summaryEl) return { items: [], subtotal: 0 };
-    const raw = (summaryEl.textContent || '').replace(/\r/g, '');
-    const lines = raw.split('\n').map(s => s.trim()).filter(Boolean);
-    const items = [];
-    let subtotal = 0;
-
-    for (const line of lines) {
-      if (/Delivery Fee:/i.test(line) || /^Total\b/i.test(line)) continue;
-      const m = line.match(/^-?\s*(.+?)\s*\(\$([0-9]+(?:\.[0-9]{1,2})?)\)\s*$/);
-      if (m) {
-        const label = m[1].replace(/^\d+x\s*\d+\.\s*/, '1x ').replace(/^\d+x\s*/, (s) => s).trim();
-        const price = parseFloat(m[2]) || 0;
-        subtotal += price;
-        items.push({ label, price });
-      }
-    }
-    return { items, subtotal };
-  }
-
-  function renderReceipt(receiptCard, summaryEl) {
-    const { items, subtotal } = parseItems(summaryEl);
-    const total = subtotal + FEE;
-    const rowsHtml = items.length
-      ? items.map(it => `<div class="ftn-receipt-row"><span>${it.label}</span><span>$${it.price.toFixed(2)}</span></div>`).join('')
-      : `<div class="ftn-receipt-row"><span>Add items above to build your ticket</span><span>$0.00</span></div>`;
-
-    receiptCard.innerHTML = `
-      <div class="ftn-step-tag">Step 1 &bull; Live Order Receipt</div>
-      ${rowsHtml}
-      <div class="ftn-receipt-row"><span>Items Subtotal</span><span>$${subtotal.toFixed(2)}</span></div>
-      <div class="ftn-receipt-row"><span>+ Delivery Fee (Flat)</span><span>$${FEE.toFixed(2)}</span></div>
-      <div class="ftn-receipt-total"><span>Total Due</span><span>$${total.toFixed(2)}</span></div>
-    `;
-  }
-
-  let observingBox = null;
-  let observer = null;
-
-  function buildUI(parts) {
-    const { box, smsBtn, cashBtn, venmoBtn, copyBtns, nameInput, addrInput, notesInput, summaryEl } = parts;
+  function buildUI() {
+    const parts = findParts();
+    if (!parts) return;
+    const { box, smsBtn, cashBtn, venmoBtn, copyBtns, nameInput, addrInput, notesInput } = parts;
     box.id = 'ftn-checkout-shell';
 
     Array.from(box.children).forEach(ch => {
@@ -471,9 +499,6 @@
       receiptCard.className = 'ftn-receipt-card';
       box.prepend(receiptCard);
     }
-
-    if (summaryEl) summaryEl.classList.add('ftn-hidden-source');
-    renderReceipt(receiptCard, summaryEl);
 
     let detailsWrap = document.getElementById('ftn-details-wrap');
     if (!detailsWrap) {
@@ -505,7 +530,6 @@
         copyBtns.forEach(b => row.appendChild(b));
         payWrap.appendChild(row);
       }
-
       const gate = document.createElement('div');
       gate.id = 'ftn-gate-box';
       gate.innerHTML = `
@@ -564,10 +588,7 @@
     }
     if (chk && !chk.dataset.ftnBound) {
       chk.dataset.ftnBound = '1';
-      chk.addEventListener('change', () => {
-        if (!chk.checked) sessionStorage.removeItem(KEY);
-        syncGate();
-      });
+      chk.addEventListener('change', () => { if (!chk.checked) sessionStorage.removeItem(KEY); syncGate(); });
     }
     if (!smsBtn.dataset.ftnBound) {
       smsBtn.dataset.ftnBound = '1';
@@ -585,28 +606,36 @@
     }
 
     syncGate();
+    renderReceipt();
+  }
 
-    if (observingBox !== box) {
-      if (observer) observer.disconnect();
-      observingBox = box;
-      observer = new MutationObserver(() => {
-        if (summaryEl) renderReceipt(receiptCard, summaryEl);
-      });
-      observer.observe(box, { childList: true, subtree: true, characterData: true });
+  document.addEventListener('click', (e) => {
+    const btn = e.target.closest('button');
+    if (!btn) return;
+    const label = (btn.textContent || '').trim();
+    if (label === '+' || label === '-') {
+      const card = findCardFromBtn(btn);
+      const delta = label === '+' ? 1 : -1;
+      setTimeout(() => syncFromCard(card, delta), 0);
+      setTimeout(() => syncFromCard(card, 0), 80);
     }
-  }
-
-  function run() {
-    const parts = findParts();
-    if (parts) buildUI(parts);
-  }
+  }, true);
 
   window.addEventListener('load', () => {
-    run();
-    document.addEventListener('click', () => {
-      setTimeout(run, 40);
-      setTimeout(run, 180);
+    buildUI();
+    // Seed any already-selected menu items on load
+    document.querySelectorAll('button').forEach(btn => {
+      if ((btn.textContent || '').trim() === '+') {
+        const card = findCardFromBtn(btn);
+        if (card) {
+          const info = extractItem(card);
+          if (info.qty > 0 && info.price > 0) {
+            cart.set(info.name, { name: info.name, price: info.price, qty: info.qty });
+          }
+        }
+      }
     });
+    renderReceipt();
   });
 })();
 </script>
