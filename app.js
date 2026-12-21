@@ -103,72 +103,74 @@ function addWisps() {
 }
 
 function draw() {
-  document.getElementById("menu").innerHTML = CATS.map(c =>
-    `<div class="sec" id="sec_${c.id}">${c.title}</div>` +
-    c.items.map(i => {
-      const unit = i.price + (i.opt && optOn[i.id] ? i.opt.add : 0);
-      let extra = "";
-      if (i.opt) extra = `<div class="opts"><button type="button" class="opt-btn ${optOn[i.id]?"active":""}" onclick="toggleOpt('${i.id}')">${optOn[i.id]?"✓ ":""}${i.opt.label}</button></div>`;
-      if (i.toggle) extra = `<div class="opts">${i.toggle.map(t => `<button type="button" class="opt-btn ${togVal[i.id]===t?"active":""}" onclick="setTog('${i.id}','${t}')">${togVal[i.id]===t?"✓ ":""}${t}</button>`).join("")}</div>`;
-      return `
-        <div class="card ${q[i.id] ? "on" : ""}">
-          <div class="card-top">
-            <div class="thumb">${ART[i.id] || ""}</div>
-            <div class="info">
-              <div class="name">${i.name}</div>
-              <div class="desc">${i.desc}</div>
-              <div class="price-row"><span class="price">$${unit.toFixed(2)}</span>${i.badge ? `<span class="tag-mini">${i.badge}</span>` : ""}</div>
-            </div>
-            <div class="qty"><button type="button" onclick="step('${i.id}',-1)">−</button><span>${q[i.id]}</span><button class="plus" type="button" onclick="step('${i.id}',1)">+</button></div>
-          </div>
-          ${extra}
-        </div>`;
-    }).join("")
-  ).join("");
-
-  addWisps();
-
   let n = 0, sub = 0, picks = [];
-  ALL.forEach(i => {
-    if (q[i.id]) {
-      const unit = i.price + (i.opt && optOn[i.id] ? i.opt.add : 0);
-      const tag = i.opt && optOn[i.id] ? " [Supreme]" : (i.toggle ? ` [${togVal[i.id]}]` : "");
-      n += q[i.id];
-      sub += q[i.id] * unit;
-      picks.push(`- ${q[i.id]} x ${i.name}${tag} ($${(q[i.id] * unit).toFixed(2)})`);
-    }
-  });
-  const fee = n ? DEL : 0, tot = sub + fee;
-  document.getElementById("lines").innerHTML = picks.length
-    ? picks.join("<br>") + `<br>Delivery Fee: $${fee.toFixed(2)}`
-    : "Tap <strong>+</strong> on any item above to build your order.";
-  document.getElementById("tot").textContent = `$${tot.toFixed(2)}`;
-  document.getElementById("btot").textContent = `$${tot.toFixed(2)}`;
-  document.getElementById("bsub").textContent = `${n} ${n===1?"item":"items"} · $${fee.toFixed(2)} delivery`;
-
-  ["tot", "btot"].forEach(id => {
-    const node = document.getElementById(id);
-    if (!node) return;
-    node.classList.remove("pop");
-    void node.offsetWidth;
-    node.classList.add("pop");
-  });
-
-  const name = document.getElementById("name").value.trim() || "Customer";
-  const addr = document.getElementById("addr").value.trim() || "Delivery";
-  const note = document.getElementById("note").value.trim();
+  for (const i of ALL) {
+    const c = q[i.id] || 0;
+    if (!c) continue;
+    const unit = i.price + (i.opt && optOn[i.id] ? i.opt.add : 0);
+    const tag = i.opt && optOn[i.id] ? " [Supreme]" : (i.toggle ? ` [${togVal[i.id]}]` : "");
+    const line = unit * c;
+    n += c;
+    sub += line;
+    picks.push(`${c}x ${i.name}${tag} — $${line.toFixed(2)}`);
+  }
+  const fee = n ? DEL : 0;
+  const tot = sub + fee;
+  const linesEl = document.getElementById("lines");
+  if (linesEl) linesEl.innerHTML = picks.length ? picks.join("<br>") : "No items selected yet.";
+  const subEl = document.getElementById("sub");
+  if (subEl) subEl.textContent = `$${sub.toFixed(2)}`;
+  const feeEl = document.getElementById("fee");
+  if (feeEl) feeEl.textContent = `$${fee.toFixed(2)}`;
+  const totEl = document.getElementById("tot");
+  if (totEl) totEl.textContent = `$${tot.toFixed(2)}`;
+  const btotEl = document.getElementById("btot");
+  if (btotEl) btotEl.textContent = `$${tot.toFixed(2)}`;
+  const bsubEl = document.getElementById("bsub");
+  if (bsubEl) bsubEl.textContent = `${n} ${n === 1 ? "item" : "items"} - $${fee.toFixed(2)} delivery`;
+  const name = (document.getElementById("name")?.value || "").trim() || "Customer";
+  const addr = (document.getElementById("addr")?.value || "").trim() || "Delivery";
+  const note = (document.getElementById("note")?.value || "").trim();
+  const method = sessionStorage.getItem("ftn_pay_method") || (document.getElementById("paid-confirm")?.checked ? "Confirmed by customer" : "Unpaid");
   const msg = [
-    "FEED THE NEED ORDER",
+    "Feed the Need Order",
     `Name: ${name}`,
     `Address: ${addr}`,
-    ...(picks.length ? picks : ["- (Select items)"]),
-    `Delivery Fee: $${fee.toFixed(2)}`,
+    picks.length ? picks.join("\n") : "No items",
+    `Subtotal: $${sub.toFixed(2)}`,
+    `Delivery: $${fee.toFixed(2)}`,
     `Total: $${tot.toFixed(2)}`,
-    "Pay: Cash App $feedtheneed860 or Venmo @Feed-The-Need1 (No Cash)",
-    ...(note ? [`Notes: ${note}`] : [])
-  ].join("\n");
-  document.getElementById("sms").href = `sms:${SMS}?body=${encodeURIComponent(msg)}`;
-  syncActiveNav();
+    `Payment: ${method}`,
+    note ? `Notes: ${note}` : ""
+  ].filter(Boolean).join("\n");
+  const smsEl = document.getElementById("sms");
+  if (smsEl) smsEl.href = `sms:${SMS}?body=${encodeURIComponent(msg)}`;
+  ftnSyncGate();
+}
+
+function ftnMarkPaid(method) {
+  sessionStorage.setItem("ftn_pay_method", method);
+  const chk = document.getElementById("paid-confirm");
+  if (chk) chk.checked = true;
+  ftnSyncGate();
+  draw();
+}
+
+function ftnSyncGate() {
+  const chk = document.getElementById("paid-confirm");
+  const smsEl = document.getElementById("sms");
+  const statusEl = document.getElementById("gate-status");
+  const method = sessionStorage.getItem("ftn_pay_method") || "";
+  const unlocked = Boolean(method) || (chk && chk.checked);
+  if (smsEl) {
+    smsEl.classList.toggle("ftn-locked", !unlocked);
+    smsEl.setAttribute("aria-disabled", String(!unlocked));
+  }
+  if (statusEl) {
+    statusEl.textContent = unlocked
+      ? `Unlocked (${method || "Confirmed"}) — tap to send your order ticket.`
+      : "Locked: Tap Cash App or Venmo in Step 3 or check confirmation above.";
+  }
 }
 
 window.addEventListener("scroll", syncActiveNav, { passive: true });
