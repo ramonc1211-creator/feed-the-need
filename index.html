@@ -324,6 +324,14 @@
     background: rgba(255, 255, 255, 0.04);
     border: 1px solid rgba(255, 193, 7, 0.22);
   }
+  .ftn-hidden-source {
+    position: absolute !important;
+    width: 1px !important;
+    height: 1px !important;
+    overflow: hidden !important;
+    opacity: 0 !important;
+    pointer-events: none !important;
+  }
 </style>
 </head>
 <body>
@@ -377,7 +385,7 @@
   const KEY = 'ftn_pay_method_v1';
   const FEE = 3.50;
 
-  function findCheckoutParts() {
+  function findParts() {
     const els = Array.from(document.querySelectorAll('a, button'));
     const smsBtn = els.find(el => /Text Order/i.test(el.textContent));
     if (!smsBtn) return null;
@@ -390,32 +398,35 @@
     const addrInput = document.querySelector('input[placeholder*="address" i]');
     const notesInput = document.querySelector('input[placeholder*="notes" i], textarea[placeholder*="notes" i]');
 
-    // Locate the checkout card containing smsBtn
-    let box = smsBtn.parentElement;
+    let box = document.getElementById('ftn-checkout-shell') || smsBtn.parentElement;
     while (box && box !== document.body) {
       if (box.querySelector('input[placeholder*="name" i]') && (cashBtn ? box.contains(cashBtn) : true)) break;
       box = box.parentElement;
     }
     if (!box || box === document.body) return null;
 
-    // Locate raw receipt/summary block inside box
     const summaryEl = Array.from(box.querySelectorAll('div, pre')).find(el =>
-      el !== box && /Delivery Fee:/i.test(el.textContent) && !el.querySelector('input')
+      el.id !== 'ftn-receipt-card' &&
+      !el.closest('#ftn-receipt-card') &&
+      /Delivery Fee:/i.test(el.textContent) &&
+      !el.querySelector('input')
     );
 
     return { box, smsBtn, cashBtn, venmoBtn, copyBtns, nameInput, addrInput, notesInput, summaryEl };
   }
 
-  function parseReceipt(summaryEl) {
+  function parseItems(summaryEl) {
     if (!summaryEl) return { items: [], subtotal: 0 };
-    const lines = summaryEl.innerText.split('\n').map(s => s.trim()).filter(Boolean);
+    const raw = (summaryEl.textContent || '').replace(/\r/g, '');
+    const lines = raw.split('\n').map(s => s.trim()).filter(Boolean);
     const items = [];
     let subtotal = 0;
+
     for (const line of lines) {
-      if (/^Delivery Fee:/i.test(line)) continue;
-      const m = line.match(/^-?\s*(.+?)\s*\(\$([0-9.]+)\)\s*$/);
+      if (/Delivery Fee:/i.test(line) || /^Total\b/i.test(line)) continue;
+      const m = line.match(/^-?\s*(.+?)\s*\(\$([0-9]+(?:\.[0-9]{1,2})?)\)\s*$/);
       if (m) {
-        const label = m[1].replace(/^1x\s*\d+\.\s*/, '1x ').trim();
+        const label = m[1].replace(/^\d+x\s*\d+\.\s*/, '1x ').replace(/^\d+x\s*/, (s) => s).trim();
         const price = parseFloat(m[2]) || 0;
         subtotal += price;
         items.push({ label, price });
@@ -424,11 +435,29 @@
     return { items, subtotal };
   }
 
+  function renderReceipt(receiptCard, summaryEl) {
+    const { items, subtotal } = parseItems(summaryEl);
+    const total = subtotal + FEE;
+    const rowsHtml = items.length
+      ? items.map(it => `<div class="ftn-receipt-row"><span>${it.label}</span><span>$${it.price.toFixed(2)}</span></div>`).join('')
+      : `<div class="ftn-receipt-row"><span>Add items above to build your ticket</span><span>$0.00</span></div>`;
+
+    receiptCard.innerHTML = `
+      <div class="ftn-step-tag">Step 1 &bull; Live Order Receipt</div>
+      ${rowsHtml}
+      <div class="ftn-receipt-row"><span>Items Subtotal</span><span>$${subtotal.toFixed(2)}</span></div>
+      <div class="ftn-receipt-row"><span>+ Delivery Fee (Flat)</span><span>$${FEE.toFixed(2)}</span></div>
+      <div class="ftn-receipt-total"><span>Total Due</span><span>$${total.toFixed(2)}</span></div>
+    `;
+  }
+
+  let observingBox = null;
+  let observer = null;
+
   function buildUI(parts) {
     const { box, smsBtn, cashBtn, venmoBtn, copyBtns, nameInput, addrInput, notesInput, summaryEl } = parts;
     box.id = 'ftn-checkout-shell';
 
-    // Hide old step headings inside box so we don't show 1-before-2 backwards
     Array.from(box.children).forEach(ch => {
       if (/^\s*1\s+Pay/i.test(ch.textContent) || /^\s*2\s+Text Order/i.test(ch.textContent)) {
         ch.style.display = 'none';
@@ -443,22 +472,9 @@
       box.prepend(receiptCard);
     }
 
-    const { items, subtotal } = parseReceipt(summaryEl);
-    const total = subtotal + FEE;
-    const rowsHtml = items.length
-      ? items.map(it => `<div class="ftn-receipt-row"><span>${it.label}</span><span>$${it.price.toFixed(2)}</span></div>`).join('')
-      : `<div class="ftn-receipt-row"><span>Add items above to build your ticket</span><span>$0.00</span></div>`;
+    if (summaryEl) summaryEl.classList.add('ftn-hidden-source');
+    renderReceipt(receiptCard, summaryEl);
 
-    receiptCard.innerHTML = `
-      <div class="ftn-step-tag">Step 1 &bull; Live Order Receipt</div>
-      ${rowsHtml}
-      <div class="ftn-receipt-row"><span>Subtotal</span><span>$${subtotal.toFixed(2)}</span></div>
-      <div class="ftn-receipt-row"><span>Delivery (Flat)</span><span>$${FEE.toFixed(2)}</span></div>
-      <div class="ftn-receipt-total"><span>Total Due</span><span>$${total.toFixed(2)}</span></div>
-    `;
-    if (summaryEl) summaryEl.style.display = 'none';
-
-    // Step 2: Delivery Details
     let detailsWrap = document.getElementById('ftn-details-wrap');
     if (!detailsWrap) {
       detailsWrap = document.createElement('div');
@@ -472,7 +488,6 @@
       receiptCard.after(detailsWrap);
     }
 
-    // Step 3: Pay & Unlock
     let payWrap = document.getElementById('ftn-pay-wrap');
     if (!payWrap) {
       payWrap = document.createElement('div');
@@ -504,7 +519,6 @@
       detailsWrap.after(payWrap);
     }
 
-    // Step 4: Trust Note + Send Ticket
     let note = document.getElementById('ftn-trust-note');
     if (!note) {
       note = document.createElement('div');
@@ -512,11 +526,13 @@
       note.textContent = 'Ticket sync note: Web buttons cannot verify bank balances automatically—your SMS ticket includes your selected payment method. Est. delivery 35–45 min.';
       payWrap.after(note);
     }
-    const step4 = document.createElement('div');
-    step4.className = 'ftn-step-tag';
-    step4.textContent = 'Step 4 • Send Order Ticket';
-    if (!box.querySelector('#ftn-step4-lbl')) {
+
+    let step4 = document.getElementById('ftn-step4-lbl');
+    if (!step4) {
+      step4 = document.createElement('div');
       step4.id = 'ftn-step4-lbl';
+      step4.className = 'ftn-step-tag';
+      step4.textContent = 'Step 4 • Send Order Ticket';
       note.after(step4);
     }
     step4.after(smsBtn);
@@ -569,16 +585,28 @@
     }
 
     syncGate();
+
+    if (observingBox !== box) {
+      if (observer) observer.disconnect();
+      observingBox = box;
+      observer = new MutationObserver(() => {
+        if (summaryEl) renderReceipt(receiptCard, summaryEl);
+      });
+      observer.observe(box, { childList: true, subtree: true, characterData: true });
+    }
   }
 
   function run() {
-    const parts = findCheckoutParts();
+    const parts = findParts();
     if (parts) buildUI(parts);
   }
 
   window.addEventListener('load', () => {
     run();
-    document.addEventListener('click', () => setTimeout(run, 60));
+    document.addEventListener('click', () => {
+      setTimeout(run, 40);
+      setTimeout(run, 180);
+    });
   });
 })();
 </script>
