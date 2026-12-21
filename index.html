@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Feed the Need — Fresh Hot Plates Delivered</title>
+  <title>GRAND OPENING • Feed the Need — Fresh Hot Plates Delivered</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,800;9..144,900&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
@@ -199,6 +199,32 @@
       .card, .nav-pill, .wisp-stroke, .sms, .pop, .toast { animation:none !important; transition:none !important; }
     }
   </style>
+
+<style id="ftn-polish">
+  html { scroll-behavior: smooth; }
+  body {
+    background: radial-gradient(circle at top center, #26140c 0%, #0e0a08 42%, #0a0908 100%) !important;
+    -webkit-font-smoothing: antialiased;
+  }
+  header, .hero, section:first-of-type {
+    box-shadow: 0 18px 45px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 193, 7, 0.12) inset !important;
+  }
+  button, a, .btn, [role="button"] {
+    transition: transform 0.14s ease, box-shadow 0.18s ease, filter 0.18s ease !important;
+  }
+  button:active, a:active, .btn:active {
+    transform: scale(0.97) !important;
+    filter: brightness(0.95);
+  }
+  article, .card, .menu-item {
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.38) !important;
+    transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease !important;
+  }
+  article:hover, .card:hover, .menu-item:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 14px 32px rgba(0, 0, 0, 0.5) !important;
+  }
+</style>
 </head>
 <body>
 <div class="wrap">
@@ -211,7 +237,7 @@
     <p class="sub">Cooked-to-order hot plates delivered in Wethersfield &amp; Rocky Hill. Every hot plate includes seasoned Spanish yellow rice &amp; beans.</p>
     <div class="badges">
       <div class="badge"><strong>3 PM – 5 PM · 5 PM – 10 PM</strong><span>Pre-Order &amp; Open Delivery</span></div>
-      <div class="badge"><strong>$3.99 Flat Delivery Fee</strong><span>Digital &amp; Card Only · No Cash</span></div>
+      <div class="badge"><strong>$3.50 Flat Delivery Fee</strong><span>Digital &amp; Card Only · No Cash</span></div>
     </div>
   </div>
   <div class="nav-wrap" id="catnav"></div>
@@ -232,12 +258,12 @@
     <input id="addr" placeholder="Delivery address (Wethersfield / Rocky Hill)" oninput="draw()" />
     <input id="note" placeholder="Extra notes (optional)" oninput="draw()" />
     <div class="receipt" id="lines"></div>
-    <div class="tot"><span>Total (incl. $3.99 delivery)</span><span id="tot">$0.00</span></div>
+    <div class="tot"><span>Total (incl. $3.50 delivery)</span><span id="tot">$0.00</span></div>
     <a class="sms" id="sms" href="#">Text Order to 860-855-7042 →</a>
   </div>
 </div>
 <div class="bar">
-  <div><strong id="btot" style="color:var(--gold);font-size:17px;">$0.00</strong><div id="bsub" style="font-size:12px;color:var(--muted);">0 items · $3.99 delivery</div></div>
+  <div><strong id="btot" style="color:var(--gold);font-size:17px;">$0.00</strong><div id="bsub" style="font-size:12px;color:var(--muted);">0 items · $3.50 delivery</div></div>
   <button type="button" onclick="goCheckout()">Checkout ↓</button>
 </div>
 <div class="toast" id="toast"></div>

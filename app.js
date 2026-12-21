@@ -1,4 +1,4 @@
-const DEL = 3.99, SMS = "8608557042";
+const DEL = 3.50, SMS = "8608557042";
 const CATS = [
   { id:"plates", nav:"Hot Plates", title:"Hot Plates (Incl. Spanish Yellow Rice & Beans)", items:[
     { id:"chk_sand", name:"1. Chicken Sandwich", badge:"Popular", desc:"Crispy golden chicken patty on toasted bun w/ crisp lettuce.", price:9.50, opt:{ label:"Make it Supreme (+$1.00)", add:1.00 } },
