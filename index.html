@@ -88,6 +88,31 @@ button:active, a[href^="sms:"]:active {
   transform: scale(0.98);
 }
 </style>
+
+<style id="ftn-nav-scroll-fix">
+  html {
+    scroll-behavior: smooth;
+  }
+  .sec {
+    scroll-margin-top: 96px;
+  }
+  #catnav.catnav {
+    touch-action: pan-x;
+    -webkit-overflow-scrolling: touch;
+    padding: 10px 6px;
+    gap: 10px;
+  }
+  .catnav .nav-pill {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    padding: 10px 16px;
+    font-size: 13px;
+    touch-action: manipulation;
+    white-space: nowrap;
+  }
+</style>
+
 </head><body>
 <div class="rib">Grand Opening &bull; Delivery Only &bull; Wethersfield &amp; Rocky Hill &bull; $3.50 Flat</div>
 <div class="wrap"><header class="hero"><div class="k">Fresh &bull; Never Frozen</div><h1>Feed the Need</h1><p class="lead">Hot plates with seasoned yellow Spanish rice. Delivery only.</p><div class="meta"><div><strong>$3.50 Flat</strong><span>No pickup</span></div><div><strong>Pay Gate</strong><span>Cash App &amp; Venmo</span></div></div></header>
